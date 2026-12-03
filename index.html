@@ -1486,9 +1486,7 @@
           lines.push(`Grupo Mulheres no Agro: ${GROUP_INVITE_URL}`);
         }
 
-        const msg = lines.join("
-
-");
+        const msg = lines.join("\n\n");
         if (els.waOutput) els.waOutput.value = msg;
         if (els.openWaShareBtn) {
           els.openWaShareBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
