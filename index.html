@@ -1694,6 +1694,55 @@ Grupo Mulheres no Agro: ${GROUP_INVITE_URL}`);
         els.pinModal.classList.add("open");
         els.pinInput.focus();
       }
+(function fixPinModalSafely() {
+  const originalOpenPinModal = typeof openPinModal === "function" ? openPinModal : null;
+  if (!originalOpenPinModal) return;
+
+  window.openPinModal = function(mode = "login") {
+    const modal = document.getElementById("pinModal") || (typeof els !== "undefined" && els.pinModal);
+    if (!modal) return;
+
+    const ensureEl = (id, tag = "p") => {
+      let el = document.getElementById(id);
+      if (!el) {
+        el = document.createElement(tag);
+        el.id = id;
+        modal.querySelector(".modal-content, .modal-box, .modal, div")?.prepend(el);
+      }
+      return el;
+    };
+
+    if (typeof els === "object" && els !== null) {
+      els.pinModal = modal;
+      els.pinModalTitle = els.pinModalTitle || ensureEl("pinModalTitle", "h3");
+      els.pinModalDesc = els.pinModalDesc || ensureEl("pinModalDesc", "p");
+      els.pinInput = els.pinInput || document.getElementById("pinInput");
+      els.newPinGroup = els.newPinGroup || document.getElementById("newPinGroup");
+      els.newPinInput = els.newPinInput || document.getElementById("newPinInput");
+      els.submitPinBtn = els.submitPinBtn || document.getElementById("submitPinBtn");
+    }
+
+    try {
+      originalOpenPinModal(mode);
+    } catch (e) {
+      if (els.pinModalTitle) {
+        els.pinModalTitle.textContent = mode === "change" ? "Alterar PIN Administrativo" : "Entrar no Modo Admin";
+      }
+      if (els.pinModalDesc) {
+        els.pinModalDesc.textContent = mode === "change"
+          ? "Informe seu PIN atual e escolha um novo PIN."
+          : "Digite seu PIN para gerenciar ofertas e gerar textos para o WhatsApp.";
+      }
+      if (els.newPinGroup) {
+        els.newPinGroup.style.display = mode === "change" ? "block" : "none";
+      }
+      if (els.submitPinBtn) {
+        els.submitPinBtn.textContent = mode === "change" ? "Salvar Novo PIN" : "Entrar";
+      }
+      modal.classList.add("open");
+    }
+  };
+})();
 
       function closePinModal() {
         els.pinModal.classList.remove("open");
