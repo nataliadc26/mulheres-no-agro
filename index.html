@@ -1059,6 +1059,16 @@
               </div>
             </div>
 
+            <div class="form-group">
+              <label for="offerInstallments">Parcelamento sem juros (opcional — só aparece na mensagem se preenchido)</label>
+              <input
+                type="text"
+                id="offerInstallments"
+                class="form-control"
+                placeholder="Ex.: 6x de R$ 31,50 sem juros"
+              />
+            </div>
+
             <div class="form-row-2">
               <div class="form-group">
                 <label for="offerCoupon">Código de Cupom (opcional)</label>
@@ -1358,6 +1368,7 @@
           title: "Copo Térmico com Tampa 473ml",
           price: "R$ 119,90",
           oldPrice: "R$ 169,00",
+          installments: "",
           coupon: "CASA10",
           link: "https://www.amazon.com.br/",
           imageUrl: "",
@@ -1371,6 +1382,7 @@
           title: "Conjunto de Chaves e Ferramentas para Manutenção",
           price: "R$ 189,00",
           oldPrice: "R$ 245,00",
+          installments: "6x de R$ 31,50 sem juros",
           coupon: "MELI15",
           link: "https://www.mercadolivre.com.br/",
           imageUrl: "",
@@ -1384,6 +1396,7 @@
           title: "Cinto Bordado com Fivela Trabalhada",
           price: "R$ 74,90",
           oldPrice: "R$ 109,90",
+          installments: "",
           coupon: "SHOPEEAGRO",
           link: "https://shopee.com.br/",
           imageUrl: "",
@@ -1397,6 +1410,7 @@
           title: "Kit Hidratante Corporal e Body Splash",
           price: "R$ 68,50",
           oldPrice: "R$ 94,00",
+          installments: "",
           coupon: "",
           link: "https://www.tiktok.com/",
           imageUrl: "",
@@ -1410,6 +1424,7 @@
           title: "Organizador e Suporte Multiuso para Bancada",
           price: "R$ 42,90",
           oldPrice: "R$ 65,00",
+          installments: "",
           coupon: "ALI20",
           link: "https://pt.aliexpress.com/",
           imageUrl: "",
@@ -1469,6 +1484,7 @@
         offerTitle: document.getElementById("offerTitle"),
         offerPrice: document.getElementById("offerPrice"),
         offerOldPrice: document.getElementById("offerOldPrice"),
+        offerInstallments: document.getElementById("offerInstallments"),
         offerCoupon: document.getElementById("offerCoupon"),
         offerExpiresAt: document.getElementById("offerExpiresAt"),
         cancelEditBtn: document.getElementById("cancelEditBtn"),
@@ -1835,45 +1851,64 @@
         buildWhatsAppMessage();
       }
 
+      function formatBrlValue(rawVal) {
+        const clean = (rawVal || "").trim();
+        if (!clean) return "";
+        return /^r\$/i.test(clean) ? clean.replace(/^r\$/i, "R$") : `R$ ${clean}`;
+      }
+
       function buildWhatsAppMessage() {
-        const store = (els.offerStore && els.offerStore.value) || "Loja Parceira";
         const brand = ((els.offerBrand && els.offerBrand.value) || "").trim();
         const title = ((els.offerTitle && els.offerTitle.value) || "Oferta selecionada").trim();
-        const price = ((els.offerPrice && els.offerPrice.value) || "").trim();
-        const oldPrice = ((els.offerOldPrice && els.offerOldPrice.value) || "").trim();
-        const coupon = ((els.offerCoupon && els.offerCoupon.value) || "").trim();
+        const price = formatBrlValue(els.offerPrice && els.offerPrice.value);
+        const oldPrice = formatBrlValue(els.offerOldPrice && els.offerOldPrice.value);
+        const installments = ((els.offerInstallments && els.offerInstallments.value) || "").trim();
+        const coupon = ((els.offerCoupon && els.offerCoupon.value) || "").trim().toUpperCase();
         const link = ((els.offerLink && els.offerLink.value) || "").trim();
         const tone = els.waTone ? els.waTone.value : "direto";
         const includeGroup = els.waIncludeGroup ? els.waIncludeGroup.value === "yes" : true;
 
-        const headerMap = {
-          direto: `*MULHERES NO AGRO • ${store.toUpperCase()}*`,
-          comunidade: `*ACHADINHO PARA AS MULHERES NO AGRO* (${store})`,
-          relampago: `*OFERTA EM DESTAQUE • ${store.toUpperCase()}*`
-        };
+        const productLabel = brand && !title.toLowerCase().startsWith(brand.toLowerCase())
+          ? `${brand} ${title}`
+          : title;
 
-        const lines = [headerMap[tone] || headerMap.direto];
-        lines.push(brand ? `*${brand}* — ${title}` : `*${title}*`);
+        const blocks = [];
 
-        if (price && oldPrice) {
-          lines.push(`De ~${oldPrice}~ por *${price}*`);
-        } else if (price) {
-          lines.push(`Valor: *${price}*`);
+        if (tone === "relampago") {
+          blocks.push(`🚨 *ACHADINHO RELÂMPAGO*\n🛍️🎀✨ *${productLabel}*`);
+        } else if (tone === "comunidade") {
+          blocks.push(`💕 *GARIMPO MULHERES NO AGRO*\n🛍️🎀✨ *${productLabel}*`);
+        } else {
+          blocks.push(`🛍️🎀✨ *${productLabel}*`);
+        }
+
+        const priceLines = [];
+        if (oldPrice) {
+          priceLines.push(`~de ${oldPrice}~`);
+        }
+        if (price) {
+          priceLines.push(`💸 por *${price}* 🔥`);
+        }
+        if (installments) {
+          priceLines.push(`💳 ${installments}`);
+        }
+        if (priceLines.length) {
+          blocks.push(priceLines.join("\n"));
         }
 
         if (coupon) {
-          lines.push(`Cupom: *${coupon}*`);
+          blocks.push(`🏷️ Cupom: *${coupon}*`);
         }
 
         if (link) {
-          lines.push(`Link: ${link}`);
+          blocks.push(`🔗 Compre aqui: ${link}`);
         }
 
         if (includeGroup) {
-          lines.push(`Grupo Mulheres no Agro: ${GROUP_INVITE_URL}`);
+          blocks.push(`🌾 Grupo Mulheres no Agro: ${GROUP_INVITE_URL}`);
         }
 
-        const msg = lines.join("\n\n");
+        const msg = blocks.join("\n\n");
         if (els.waOutput) els.waOutput.value = msg;
         if (els.openWaShareBtn) {
           els.openWaShareBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
@@ -2304,6 +2339,7 @@
           if (els.offerTitle) els.offerTitle.value = item.title || "";
           if (els.offerPrice) els.offerPrice.value = item.price || "";
           if (els.offerOldPrice) els.offerOldPrice.value = item.oldPrice || "";
+          if (els.offerInstallments) els.offerInstallments.value = item.installments || "";
           if (els.offerCoupon) els.offerCoupon.value = item.coupon || "";
           if (els.offerExpiresAt) els.offerExpiresAt.value = item.expiresAt || "";
           if (els.cancelEditBtn) els.cancelEditBtn.style.display = "inline-flex";
@@ -2417,6 +2453,7 @@
         els.offerTitle,
         els.offerPrice,
         els.offerOldPrice,
+        els.offerInstallments,
         els.offerCoupon,
         els.waTone,
         els.waIncludeGroup
@@ -2443,6 +2480,7 @@
             title: ((els.offerTitle && els.offerTitle.value) || "").trim(),
             price: ((els.offerPrice && els.offerPrice.value) || "").trim(),
             oldPrice: ((els.offerOldPrice && els.offerOldPrice.value) || "").trim(),
+            installments: ((els.offerInstallments && els.offerInstallments.value) || "").trim(),
             coupon: (((els.offerCoupon && els.offerCoupon.value) || "").trim()).toUpperCase(),
             link: ((els.offerLink && els.offerLink.value) || "").trim(),
             imageUrl: ((els.offerImageUrl && els.offerImageUrl.value) || "").trim(),
