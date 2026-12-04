@@ -1030,7 +1030,7 @@
                   type="text"
                   id="offerTitle"
                   class="form-control"
-                  placeholder="Preenchido pelo link ou ajuste aqui..."
+                  placeholder="Nome do produto..."
                   required
                 />
               </div>
@@ -1562,29 +1562,41 @@
         return match ? `MLB${match[1]}` : null;
       }
 
-      function suggestTitleFromUrl(urlStr) {
+      function extractCleanSlugFromFullUrl(urlStr) {
         try {
           const url = new URL(urlStr);
+          const host = url.hostname.toLowerCase();
+          // Nunca extrair slug de encurtadores (meli.la, amzn.to, shp.ee, s.click, vm.tiktok)
+          if (
+            host.includes("meli.la") ||
+            host.includes("amzn.to") ||
+            host.includes("shp.ee") ||
+            host.includes("s.click.") ||
+            host.includes("vm.tiktok") ||
+            host.includes("bit.ly") ||
+            host.includes("tinyurl")
+          ) {
+            return "";
+          }
+
           const segments = decodeURIComponent(url.pathname)
             .split("/")
             .filter(Boolean);
 
-          let bestSegment = "";
           for (const seg of segments) {
+            if (!seg.includes("-")) continue;
             const cleaned = seg
               .replace(/^mlb-?\d+-?/i, "")
               .replace(/-_jm$/i, "")
               .replace(/[-_]+/g, " ")
-              .replace(/\b(item|dp|product|p|offer|oferta|ref|pd|gp)\b/gi, " ")
+              .replace(/\b(item|dp|product|p|offer|oferta|ref|pd|gp|social|sec)\b/gi, " ")
               .replace(/\s+/g, " ")
               .trim();
-            if (cleaned.length > bestSegment.length && !/^[A-Z0-9]{8,14}$/i.test(cleaned)) {
-              bestSegment = cleaned;
-            }
-          }
 
-          if (bestSegment.length >= 6 && bestSegment.length <= 110) {
-            return bestSegment.replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+            const words = cleaned.split(" ").filter((w) => w.length >= 2 && !/^\d+$/.test(w));
+            if (words.length >= 3 && cleaned.length >= 12 && cleaned.length <= 120) {
+              return cleaned.replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+            }
           }
         } catch (_) {}
         return "";
@@ -1662,11 +1674,6 @@
           els.offerStore.value = detectedStore;
         }
 
-        const urlSlugTitle = suggestTitleFromUrl(url);
-        if (urlSlugTitle && els.offerTitle && (!els.offerTitle.value.trim() || options.overwrite)) {
-          els.offerTitle.value = urlSlugTitle;
-        }
-
         if (els.fetchStatus) {
           els.fetchStatus.textContent = "Buscando título e foto do anúncio...";
         }
@@ -1698,10 +1705,56 @@
           } catch (_) {}
         }
 
+        // 1. Tenta Microlink (resolve redirecionamentos como meli.la e lê OpenGraph no servidor)
+        if (!foundTitle || !foundImage) {
+          try {
+            const microRes = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
+            if (microRes.ok) {
+              const microJson = await microRes.json();
+              const data = microJson && microJson.data;
+              if (data) {
+                if (data.url) resolvedUrl = data.url;
+                const badTitles = /^(mercado livre|mercadolivre|amazon|shopee|aliexpress|tiktok|access denied|attention required|just a moment|robot check)/i;
+                if (!foundTitle && data.title && !badTitles.test(data.title.trim())) {
+                  foundTitle = data.title
+                    .replace(/\s*\|\s*(Mercado Livre|Amazon\.com\.br|Shopee Brasil|AliExpress).*$/i, "")
+                    .replace(/\s*-\s*R\$\s*[\d.,]+.*$/i, "")
+                    .trim();
+                }
+                if (!foundImage && data.image && data.image.url && !/logo|favicon|sprite/i.test(data.image.url)) {
+                  foundImage = data.image.url;
+                }
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 2. Se resolveu um link longo do Mercado Livre, consulta a API oficial do ML pelo MLB ID
+        const resolvedMlb = extractMlbId(resolvedUrl);
+        if (resolvedMlb && (!foundTitle || !foundImage)) {
+          try {
+            const mlRes2 = await fetch(`https://api.mercadolibre.com/items/${resolvedMlb}`);
+            if (mlRes2.ok) {
+              const mlData2 = await mlRes2.json();
+              if (!foundTitle && mlData2.title) foundTitle = mlData2.title;
+              if (!foundImage && mlData2.pictures && mlData2.pictures[0]) {
+                foundImage = mlData2.pictures[0].secure_url || mlData2.pictures[0].url || "";
+              }
+              if (!foundPrice && typeof mlData2.price === "number") {
+                foundPrice = mlData2.price.toLocaleString("pt-BR", {
+                  style: "currency",
+                  currency: "BRL"
+                });
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 3. Fallback via proxies HTML apenas se ainda faltar título ou foto
         if (!foundTitle || !foundImage) {
           const proxies = [
-            `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
-            `https://corsproxy.io/?${encodeURIComponent(url)}`
+            `https://api.allorigins.win/get?url=${encodeURIComponent(resolvedUrl)}`,
+            `https://corsproxy.io/?${encodeURIComponent(resolvedUrl)}`
           ];
 
           for (const proxyUrl of proxies) {
@@ -1722,26 +1775,15 @@
 
               if (!htmlBody) continue;
 
-              const storeFromResolved = detectStoreFromUrl(resolvedUrl);
-              if (storeFromResolved && els.offerStore) {
-                els.offerStore.value = storeFromResolved;
-              }
-
-              const resolvedMlb = extractMlbId(resolvedUrl) || extractMlbId(htmlBody);
-              if (resolvedMlb && (!foundTitle || !foundImage)) {
+              const htmlMlb = extractMlbId(resolvedUrl) || extractMlbId(htmlBody);
+              if (htmlMlb && (!foundTitle || !foundImage)) {
                 try {
-                  const mlRes2 = await fetch(`https://api.mercadolibre.com/items/${resolvedMlb}`);
-                  if (mlRes2.ok) {
-                    const mlData2 = await mlRes2.json();
-                    if (!foundTitle && mlData2.title) foundTitle = mlData2.title;
-                    if (!foundImage && mlData2.pictures && mlData2.pictures[0]) {
-                      foundImage = mlData2.pictures[0].secure_url || mlData2.pictures[0].url || "";
-                    }
-                    if (!foundPrice && typeof mlData2.price === "number") {
-                      foundPrice = mlData2.price.toLocaleString("pt-BR", {
-                        style: "currency",
-                        currency: "BRL"
-                      });
+                  const mlRes3 = await fetch(`https://api.mercadolibre.com/items/${htmlMlb}`);
+                  if (mlRes3.ok) {
+                    const mlData3 = await mlRes3.json();
+                    if (!foundTitle && mlData3.title) foundTitle = mlData3.title;
+                    if (!foundImage && mlData3.pictures && mlData3.pictures[0]) {
+                      foundImage = mlData3.pictures[0].secure_url || mlData3.pictures[0].url || "";
                     }
                   }
                 } catch (_) {}
@@ -1749,14 +1791,20 @@
 
               if (!foundTitle || !foundImage) {
                 const parsed = parseHtmlMetadata(htmlBody, resolvedUrl);
-                if (!foundTitle && parsed.title) foundTitle = parsed.title;
-                if (!foundImage && parsed.image) foundImage = parsed.image;
+                const badTitles = /^(mercado livre|mercadolivre|amazon|shopee|aliexpress|tiktok|access denied|attention required|just a moment|robot check)/i;
+                if (!foundTitle && parsed.title && !badTitles.test(parsed.title)) foundTitle = parsed.title;
+                if (!foundImage && parsed.image && !/logo|favicon|sprite/i.test(parsed.image)) foundImage = parsed.image;
                 if (!foundPrice && parsed.price) foundPrice = parsed.price;
               }
 
               if (foundTitle && foundImage) break;
             } catch (_) {}
           }
+        }
+
+        // 4. Último recurso: extrai o nome apenas se for um link longo com palavras reais (nunca código curto como 2HqWW7D)
+        if (!foundTitle) {
+          foundTitle = extractCleanSlugFromFullUrl(resolvedUrl) || extractCleanSlugFromFullUrl(url);
         }
 
         if (foundTitle && els.offerTitle && (!els.offerTitle.value.trim() || options.overwrite)) {
@@ -1775,12 +1823,12 @@
         if (els.fetchStatus) {
           if (foundTitle && foundImage) {
             els.fetchStatus.textContent = "Título e foto capturados automaticamente do anúncio!";
-          } else if (foundTitle || els.offerTitle.value.trim()) {
+          } else if (foundTitle) {
             els.fetchStatus.textContent =
-              "Título preenchido. Se a loja bloqueou a foto automática, cole o link da imagem ou clique em Subir Foto.";
+              "Título capturado! Para a foto, cole o endereço da imagem ou clique em Subir Foto.";
           } else {
             els.fetchStatus.textContent =
-              "Este link curto bloqueou leitura automática. Preencha o título e use Subir Foto ou o link da imagem.";
+              "Link encurtado protegido pela loja: cole o link completo do navegador (com MLB...) ou digite o título manualmente.";
           }
         }
 
