@@ -15,6 +15,8 @@
       --sarape-green: #2c7a5b;
       --sarape-turquoise: #1f8a9c;
       --sarape-navy: #243b55;
+      --amazon-prime-blue: #0073b1;
+      --amazon-prime-hover: #005887;
       --bg-cream: #fdf8f5;
       --surface: #ffffff;
       --text-main: #231d1b;
@@ -172,6 +174,16 @@
 
     .btn-primary:hover {
       background: #7f2d4d;
+    }
+
+    .btn-prime {
+      background: linear-gradient(135deg, var(--sarape-navy) 0%, var(--amazon-prime-blue) 100%);
+      color: #ffffff;
+      border-color: #0e4a75;
+    }
+
+    .btn-prime:hover {
+      background: linear-gradient(135deg, #1b2d42 0%, var(--amazon-prime-hover) 100%);
     }
 
     .btn-secondary {
@@ -381,6 +393,12 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .offer-card.amazon-card {
+      border-top: 4px solid var(--sarape-turquoise);
     }
 
     .offer-card.expired {
@@ -453,6 +471,12 @@
       border-radius: 999px;
     }
 
+    .store-pill.amazon-pill {
+      background: #eef6fb;
+      color: var(--sarape-navy);
+      border-color: #b8d8eb;
+    }
+
     .cat-pill {
       background: #f4f1ee;
       color: var(--text-muted);
@@ -505,6 +529,13 @@
       text-decoration: line-through;
     }
 
+    .offer-installments-line {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--sarape-navy);
+      margin-bottom: 8px;
+    }
+
     .coupon-box {
       display: flex;
       align-items: center;
@@ -523,6 +554,23 @@
       word-break: break-all;
     }
 
+    .prime-promo-strip {
+      margin-top: 8px;
+      background: linear-gradient(135deg, #f3f9fd 0%, var(--pink-gingham-light) 100%);
+      border: 1px solid #cce3f2;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prime-promo-strip span {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--sarape-navy);
+    }
+
     .validity-line {
       font-size: 0.78rem;
       color: var(--text-muted);
@@ -535,9 +583,19 @@
 
     .offer-actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-direction: column;
+      gap: 7px;
       margin-top: 4px;
+    }
+
+    .offer-actions-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .offer-actions-row > * {
+      flex: 1 1 auto;
     }
 
     .coupons-grid {
@@ -677,7 +735,7 @@
     }
 
     textarea.form-control {
-      min-height: 110px;
+      min-height: 150px;
       resize: vertical;
     }
 
@@ -903,11 +961,18 @@
           <h1>Promoções e cupons selecionados para Mulheres no Agro</h1>
           <p>
             Acompanhe ofertas garimpadas em Amazon, Mercado Livre, Shopee, AliExpress, TikTok e lojas parceiras —
-            com cupons fáceis de copiar e acesso direto ao nosso grupo oficial no WhatsApp.
+            com cupons fáceis de copiar, benefício Amazon Prime e acesso direto ao nosso grupo oficial no WhatsApp.
           </p>
           <div class="hero-buttons">
             <a href="#ofertas" class="btn btn-primary">Ver Ofertas do Dia</a>
-            <a href="#cupons" class="btn btn-secondary">Ver Cupons Ativos</a>
+            <a
+              href="https://link.amazon/B0iOvQ4s7"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-prime"
+            >
+              Assinar Amazon Prime 30 Dias Grátis
+            </a>
             <a
               href="https://chat.whatsapp.com/IQdbmM8o3A4AYNDW4diklN?s=cl&p=i&iam=2"
               target="_blank"
@@ -1052,7 +1117,7 @@
                   type="text"
                   id="offerBrand"
                   class="form-control"
-                  placeholder="Ex.: Brene, Stanley, Tramontina..."
+                  placeholder="Ex.: ARIAT, Brene, Stanley..."
                   required
                 />
               </div>
@@ -1076,7 +1141,7 @@
                   type="text"
                   id="offerPrice"
                   class="form-control"
-                  placeholder="Ex.: R$ 183,30"
+                  placeholder="Ex.: R$ 299,32"
                   required
                 />
               </div>
@@ -1087,18 +1152,18 @@
                   type="text"
                   id="offerOldPrice"
                   class="form-control"
-                  placeholder="Ex.: R$ 195,00"
+                  placeholder="Ex.: R$ 349,90"
                 />
               </div>
             </div>
 
             <div class="form-group">
-              <label for="offerInstallments">Parcelamento sem juros (opcional — só aparece na mensagem se preenchido)</label>
+              <label for="offerInstallments">Parcelamento sem juros (opcional — aparece no card e na mensagem WhatsApp)</label>
               <input
                 type="text"
                 id="offerInstallments"
                 class="form-control"
-                placeholder="Ex.: 6x de R$ 31,50 sem juros"
+                placeholder="Ex.: ou 6x de R$ 49,88"
               />
             </div>
 
@@ -1216,16 +1281,16 @@
         <div class="sub-card">
           <h3>Gerador de Mensagem Pronta para WhatsApp</h3>
           <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">
-            Cole o link de afiliado ou preencha os campos ao lado: o texto para o grupo <strong>Mulheres no Agro</strong> é montado automaticamente.
+            Quando a loja for <strong>Amazon</strong>, o link do <strong>Amazon Prime 30 dias grátis</strong> é incluído automaticamente na mensagem.
           </p>
 
           <div class="form-row-2">
             <div class="form-group">
               <label for="waTone">Estilo da Mensagem</label>
               <select id="waTone" class="form-control">
-                <option value="direto">Direto e Rápido</option>
-                <option value="comunidade">Próximo da Comunidade</option>
-                <option value="relampago">Alerta de Oferta / Cupom</option>
+                <option value="direto">Padrão Mulheres no Agro</option>
+                <option value="comunidade">Garimpo da Comunidade</option>
+                <option value="relampago">Alerta Relâmpago</option>
               </select>
             </div>
 
@@ -1252,7 +1317,7 @@
               rel="noopener noreferrer"
               class="btn btn-secondary"
             >
-              Abrir no WhatsApp
+              Transferir p/ WhatsApp
             </a>
           </div>
         </div>
@@ -1280,7 +1345,7 @@
       <div class="section-header">
         <div>
           <h2>Ofertas em Destaque</h2>
-          <p>Produtos selecionados de marcas conhecidas em diversos marketplaces de afiliados.</p>
+          <p>Copie a oferta pronta para o WhatsApp ou acesse direto a loja parceira.</p>
         </div>
       </div>
 
@@ -1325,10 +1390,20 @@
       <div class="stores-grid">
         <div class="store-card">
           <div>
-            <h3>Amazon</h3>
-            <p>Casa, cozinha, ferramentas, livros, cuidados pessoais e compras do dia a dia.</p>
+            <h3>Amazon + Prime</h3>
+            <p>Casa, moda country, ferramentas, livros e compras com entrega rápida Prime.</p>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-quick-store="Amazon">Filtrar Amazon</button>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" data-quick-store="Amazon">Filtrar Amazon</button>
+            <a
+              href="https://link.amazon/B0iOvQ4s7"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-prime btn-sm"
+            >
+              Assinar Prime 30 Dias Grátis
+            </a>
+          </div>
         </div>
 
         <div class="store-card">
@@ -1413,6 +1488,13 @@
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:14px;">
         <a
+          href="https://link.amazon/B0iOvQ4s7"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Assinar Amazon Prime Grátis
+        </a>
+        <a
           href="https://chat.whatsapp.com/IQdbmM8o3A4AYNDW4diklN?s=cl&p=i&iam=2"
           target="_blank"
           rel="noopener noreferrer"
@@ -1467,6 +1549,7 @@
       const STORAGE_PIN_HASH_KEY = "mulheres_no_agro_admin_pin_hash_v1";
       const DEFAULT_PIN = "1234";
       const GROUP_INVITE_URL = "https://chat.whatsapp.com/IQdbmM8o3A4AYNDW4diklN?s=cl&p=i&iam=2";
+      const AMAZON_PRIME_LINK = "https://link.amazon/B0iOvQ4s7";
 
       const STORES = ["Todas", "Amazon", "Mercado Livre", "Shopee", "AliExpress", "TikTok", "Outras Lojas"];
       const CATEGORIES = [
@@ -1487,7 +1570,7 @@
           title: "Copo Térmico com Tampa 473ml",
           price: "R$ 119,90",
           oldPrice: "R$ 169,00",
-          installments: "",
+          installments: "ou 4x de R$ 29,97 sem juros",
           coupon: "CASA10",
           link: "https://www.amazon.com.br/",
           imageUrl: "",
@@ -1714,7 +1797,7 @@
 
       function detectStoreFromUrl(urlStr) {
         const lower = (urlStr || "").toLowerCase();
-        if (lower.includes("amazon.") || lower.includes("amzn.to")) return "Amazon";
+        if (lower.includes("amazon.") || lower.includes("amzn.to") || lower.includes("link.amazon")) return "Amazon";
         if (lower.includes("mercadolivre.") || lower.includes("meli.la") || lower.includes("mercadolibre.")) {
           return "Mercado Livre";
         }
@@ -1722,6 +1805,12 @@
         if (lower.includes("aliexpress.") || lower.includes("s.click.aliexpress")) return "AliExpress";
         if (lower.includes("tiktok.") || lower.includes("vm.tiktok")) return "TikTok";
         return null;
+      }
+
+      function isAmazonOffer(offer) {
+        if (!offer) return false;
+        if (String(offer.store || "").toLowerCase() === "amazon") return true;
+        return detectStoreFromUrl(offer.link || "") === "Amazon";
       }
 
       function extractMlbId(urlStr) {
@@ -1733,10 +1822,10 @@
         try {
           const url = new URL(urlStr);
           const host = url.hostname.toLowerCase();
-          // Nunca extrair slug de encurtadores (meli.la, amzn.to, shp.ee, s.click, vm.tiktok)
           if (
             host.includes("meli.la") ||
             host.includes("amzn.to") ||
+            host.includes("link.amazon") ||
             host.includes("shp.ee") ||
             host.includes("s.click.") ||
             host.includes("vm.tiktok") ||
@@ -1756,7 +1845,7 @@
               .replace(/^mlb-?\d+-?/i, "")
               .replace(/-_jm$/i, "")
               .replace(/[-_]+/g, " ")
-              .replace(/\b(item|dp|product|p|offer|oferta|ref|pd|gp|social|sec)\b/gi, " ")
+              .replace(/(item|dp|product|p|offer|oferta|ref|pd|gp|social|sec)/gi, " ")
               .replace(/\s+/g, " ")
               .trim();
 
@@ -1872,7 +1961,6 @@
           } catch (_) {}
         }
 
-        // 1. Tenta Microlink (resolve redirecionamentos como meli.la e lê OpenGraph no servidor)
         if (!foundTitle || !foundImage) {
           try {
             const microRes = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
@@ -1896,7 +1984,6 @@
           } catch (_) {}
         }
 
-        // 2. Se resolveu um link longo do Mercado Livre, consulta a API oficial do ML pelo MLB ID
         const resolvedMlb = extractMlbId(resolvedUrl);
         if (resolvedMlb && (!foundTitle || !foundImage)) {
           try {
@@ -1917,7 +2004,6 @@
           } catch (_) {}
         }
 
-        // 3. Fallback via proxies HTML apenas se ainda faltar título ou foto
         if (!foundTitle || !foundImage) {
           const proxies = [
             `https://api.allorigins.win/get?url=${encodeURIComponent(resolvedUrl)}`,
@@ -1969,7 +2055,6 @@
           }
         }
 
-        // 4. Último recurso: extrai o nome apenas se for um link longo com palavras reais (nunca código curto como 2HqWW7D)
         if (!foundTitle) {
           foundTitle = extractCleanSlugFromFullUrl(resolvedUrl) || extractCleanSlugFromFullUrl(url);
         }
@@ -1995,7 +2080,7 @@
               "Título capturado! Para a foto, cole o endereço da imagem ou clique em Subir Foto.";
           } else {
             els.fetchStatus.textContent =
-              "Link encurtado protegido pela loja: cole o link completo do navegador (com MLB...) ou digite o título manualmente.";
+              "Link encurtado protegido pela loja: cole o link completo do navegador ou digite o título manualmente.";
           }
         }
 
@@ -2008,6 +2093,76 @@
         return /^r\$/i.test(clean) ? clean.replace(/^r\$/i, "R$") : `R$ ${clean}`;
       }
 
+      function formatOfferWhatsAppText(offerData, options = {}) {
+        const brand = (offerData.brand || "").trim();
+        const title = (offerData.title || "Oferta selecionada").trim();
+        const price = formatBrlValue(offerData.price);
+        const oldPrice = formatBrlValue(offerData.oldPrice);
+        const installments = (offerData.installments || "").trim();
+        const coupon = (offerData.coupon || "").trim().toUpperCase();
+        const link = (offerData.link || "").trim();
+        const tone = options.tone || "direto";
+        const includeGroup = options.includeGroup !== false;
+        const amazon = isAmazonOffer(offerData);
+
+        const productLabel = brand && !title.toLowerCase().startsWith(brand.toLowerCase())
+          ? `${brand} ${title}`
+          : title;
+
+        const blocks = [];
+
+        if (tone === "relampago") {
+          blocks.push(`🚨 *ACHADINHO RELÂMPAGO*
+🛍️🎀 *${productLabel}*`);
+        } else if (tone === "comunidade") {
+          blocks.push(`💕 *GARIMPO MULHERES NO AGRO*
+🛍️🎀 *${productLabel}*`);
+        } else {
+          blocks.push(`🛍️🎀 *${productLabel}*`);
+        }
+
+        const priceLines = [];
+        if (oldPrice) {
+          priceLines.push(`~de ${oldPrice}~`);
+        }
+        if (price) {
+          priceLines.push(`💸 por *${price}* 🔥`);
+        }
+        if (installments) {
+          const instClean = /^ou\s/i.test(installments) ? installments : `ou ${installments}`;
+          priceLines.push(`💳 ${instClean}`);
+        }
+        if (priceLines.length) {
+          blocks.push(priceLines.join("
+"));
+        }
+
+        if (coupon) {
+          blocks.push(`🏷️ Cupom: *${coupon}*`);
+        }
+
+        if (link) {
+          blocks.push(`👉 Link p/ comprar: ${link}`);
+        }
+
+        const footerLines = [];
+        if (amazon) {
+          footerLines.push(`Assine o PRIME por 30 dias GRÁTIS aqui: ${AMAZON_PRIME_LINK}`);
+        }
+        if (includeGroup) {
+          footerLines.push(`🌾 Grupo Mulheres no Agro:
+${GROUP_INVITE_URL}`);
+        }
+        footerLines.push(`❓ Dúvida? Chame a ADM!`);
+
+        blocks.push(footerLines.join("
+"));
+
+        return blocks.join("
+
+");
+      }
+
       function buildStandaloneCouponMessage() {
         const store = ((els.scStore && els.scStore.value) || "Mercado Livre").trim();
         const code = ((els.scCode && els.scCode.value) || "CUPOM").trim().toUpperCase();
@@ -2015,6 +2170,7 @@
         const link = ((els.scLink && els.scLink.value) || "").trim();
         const instruction = ((els.scInstruction && els.scInstruction.value) || "").trim();
         const includeGroup = els.waIncludeGroup ? els.waIncludeGroup.value === "yes" : true;
+        const isAmazonStore = store.toLowerCase() === "amazon" || detectStoreFromUrl(link) === "Amazon";
 
         const blocks = [];
         blocks.push(`🛍️🎀✨ *NOVO CUPOM NO ${store.toUpperCase()}*`);
@@ -2027,7 +2183,8 @@
           detailLines.push(`🏷️ Use o CUPOM: *${code}*`);
         }
         if (detailLines.length) {
-          blocks.push(detailLines.join("\n"));
+          blocks.push(detailLines.join("
+"));
         }
 
         if (link) {
@@ -2038,11 +2195,21 @@
           blocks.push(instruction);
         }
 
-        if (includeGroup) {
-          blocks.push(`🌾 Grupo Mulheres no Agro: ${GROUP_INVITE_URL}`);
+        const footerLines = [];
+        if (isAmazonStore) {
+          footerLines.push(`Assine o PRIME por 30 dias GRÁTIS aqui: ${AMAZON_PRIME_LINK}`);
         }
+        if (includeGroup) {
+          footerLines.push(`🌾 Grupo Mulheres no Agro:
+${GROUP_INVITE_URL}`);
+        }
+        footerLines.push(`❓ Dúvida? Chame a ADM!`);
+        blocks.push(footerLines.join("
+"));
 
-        const msg = blocks.join("\n\n");
+        const msg = blocks.join("
+
+");
         if (els.waOutput) els.waOutput.value = msg;
         if (els.openWaShareBtn) {
           els.openWaShareBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
@@ -2054,57 +2221,22 @@
           buildStandaloneCouponMessage();
           return;
         }
-        const brand = ((els.offerBrand && els.offerBrand.value) || "").trim();
-        const title = ((els.offerTitle && els.offerTitle.value) || "Oferta selecionada").trim();
-        const price = formatBrlValue(els.offerPrice && els.offerPrice.value);
-        const oldPrice = formatBrlValue(els.offerOldPrice && els.offerOldPrice.value);
-        const installments = ((els.offerInstallments && els.offerInstallments.value) || "").trim();
-        const coupon = ((els.offerCoupon && els.offerCoupon.value) || "").trim().toUpperCase();
-        const link = ((els.offerLink && els.offerLink.value) || "").trim();
-        const tone = els.waTone ? els.waTone.value : "direto";
-        const includeGroup = els.waIncludeGroup ? els.waIncludeGroup.value === "yes" : true;
+        const currentOfferDraft = {
+          store: els.offerStore ? els.offerStore.value : "Amazon",
+          brand: els.offerBrand ? els.offerBrand.value : "",
+          title: els.offerTitle ? els.offerTitle.value : "",
+          price: els.offerPrice ? els.offerPrice.value : "",
+          oldPrice: els.offerOldPrice ? els.offerOldPrice.value : "",
+          installments: els.offerInstallments ? els.offerInstallments.value : "",
+          coupon: els.offerCoupon ? els.offerCoupon.value : "",
+          link: els.offerLink ? els.offerLink.value : ""
+        };
 
-        const productLabel = brand && !title.toLowerCase().startsWith(brand.toLowerCase())
-          ? `${brand} ${title}`
-          : title;
+        const msg = formatOfferWhatsAppText(currentOfferDraft, {
+          tone: els.waTone ? els.waTone.value : "direto",
+          includeGroup: els.waIncludeGroup ? els.waIncludeGroup.value === "yes" : true
+        });
 
-        const blocks = [];
-
-        if (tone === "relampago") {
-          blocks.push(`🚨 *ACHADINHO RELÂMPAGO*\n🛍️🎀✨ *${productLabel}*`);
-        } else if (tone === "comunidade") {
-          blocks.push(`💕 *GARIMPO MULHERES NO AGRO*\n🛍️🎀✨ *${productLabel}*`);
-        } else {
-          blocks.push(`🛍️🎀✨ *${productLabel}*`);
-        }
-
-        const priceLines = [];
-        if (oldPrice) {
-          priceLines.push(`~de ${oldPrice}~`);
-        }
-        if (price) {
-          priceLines.push(`💸 por *${price}* 🔥`);
-        }
-        if (installments) {
-          priceLines.push(`💳 ${installments}`);
-        }
-        if (priceLines.length) {
-          blocks.push(priceLines.join("\n"));
-        }
-
-        if (coupon) {
-          blocks.push(`🏷️ Cupom: *${coupon}*`);
-        }
-
-        if (link) {
-          blocks.push(`🔗 Compre aqui: ${link}`);
-        }
-
-        if (includeGroup) {
-          blocks.push(`🌾 Grupo Mulheres no Agro: ${GROUP_INVITE_URL}`);
-        }
-
-        const msg = blocks.join("\n\n");
         if (els.waOutput) els.waOutput.value = msg;
         if (els.openWaShareBtn) {
           els.openWaShareBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
@@ -2157,6 +2289,10 @@
         els.offersGrid.innerHTML = filtered
           .map((offer) => {
             const expired = isExpired(offer);
+            const amazon = isAmazonOffer(offer);
+            const waText = formatOfferWhatsAppText(offer, { tone: "direto", includeGroup: true });
+            const waTransferHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(waText)}`;
+
             const hasImage = offer.imageUrl && offer.imageUrl.trim() !== "";
             const imageBlockHtml = hasImage
               ? `
@@ -2193,11 +2329,31 @@
               ? `<span class="offer-old-price">${escapeHtml(offer.oldPrice)}</span>`
               : "";
 
+            const installmentsHtml = offer.installments
+              ? `<div class="offer-installments-line">💳 ${escapeHtml(offer.installments)}</div>`
+              : "";
+
+            const amazonPrimeBoxHtml = amazon
+              ? `
+                <div class="prime-promo-strip">
+                  <span>✨ Oferta Amazon elegível ao benefício Prime:</span>
+                  <a
+                    href="${AMAZON_PRIME_LINK}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-prime btn-sm"
+                  >
+                    Assinar PRIME 30 dias GRÁTIS
+                  </a>
+                </div>
+              `
+              : "";
+
             return `
-              <article class="offer-card ${expired ? "expired" : ""}">
+              <article class="offer-card ${amazon ? "amazon-card" : ""} ${expired ? "expired" : ""}">
                 <div>
                   <div class="offer-top">
-                    <span class="store-pill">${escapeHtml(offer.store)}</span>
+                    <span class="store-pill ${amazon ? "amazon-pill" : ""}">${escapeHtml(offer.store)}</span>
                     <span class="cat-pill">${escapeHtml(offer.category)}</span>
                     ${expired ? `<span class="expired-badge">EXPIRADA</span>` : ""}
                   </div>
@@ -2207,11 +2363,13 @@
                 </div>
 
                 <div>
-                  <div class="offer-price-box" style="margin-bottom:8px;">
+                  <div class="offer-price-box" style="margin-bottom:4px;">
                     <span class="offer-price">${escapeHtml(offer.price)}</span>
                     ${oldPriceHtml}
                   </div>
+                  ${installmentsHtml}
                   ${couponHtml}
+                  ${amazonPrimeBoxHtml}
                   <div class="validity-line" style="margin-top:8px;">${escapeHtml(formatValidity(offer.expiresAt))}</div>
                 </div>
 
@@ -2222,8 +2380,25 @@
                     rel="noopener noreferrer"
                     class="btn btn-primary btn-sm"
                   >
-                    Ver Oferta
+                    👉 Comprar na ${escapeHtml(offer.store)}
                   </a>
+                  <div class="offer-actions-row">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      data-copy-wa-offer="${escapeAttr(offer.id)}"
+                    >
+                      Copiar p/ WhatsApp
+                    </button>
+                    <a
+                      href="${waTransferHref}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-whatsapp btn-sm"
+                    >
+                      Transferir WhatsApp
+                    </a>
+                  </div>
                 </div>
               </article>
             `;
@@ -2334,6 +2509,7 @@
                   </div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" data-copy-wa-offer="${escapeAttr(o.id)}">Copiar WhatsApp</button>
                   <button type="button" class="btn btn-secondary btn-sm" data-edit-offer="${escapeAttr(o.id)}">Editar</button>
                   <button type="button" class="btn btn-danger btn-sm" data-delete-offer="${escapeAttr(o.id)}">Excluir</button>
                 </div>
@@ -2591,6 +2767,17 @@
           return;
         }
 
+        const copyWaOfferBtn = e.target.closest("[data-copy-wa-offer]");
+        if (copyWaOfferBtn) {
+          const id = copyWaOfferBtn.getAttribute("data-copy-wa-offer");
+          const item = state.offers.find((o) => o.id === id);
+          if (!item) return;
+          const text = formatOfferWhatsAppText(item, { tone: "direto", includeGroup: true });
+          navigator.clipboard?.writeText(text).catch(() => {});
+          showToast("Oferta copiada para o WhatsApp!");
+          return;
+        }
+
         if (!state.isAdminUnlocked) return;
 
         const editBtn = e.target.closest("[data-edit-offer]");
@@ -2598,6 +2785,7 @@
           const id = editBtn.getAttribute("data-edit-offer");
           const item = state.offers.find((o) => o.id === id);
           if (!item) return;
+          setAdminCreatorMode("offer");
           if (els.offerEditId) els.offerEditId.value = item.id;
           if (els.offerFormTitle) els.offerFormTitle.textContent = "Editando Oferta";
           if (els.offerLink) els.offerLink.value = item.link || "";
