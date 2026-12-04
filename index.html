@@ -1845,7 +1845,7 @@
               .replace(/^mlb-?\d+-?/i, "")
               .replace(/-_jm$/i, "")
               .replace(/[-_]+/g, " ")
-              .replace(/(item|dp|product|p|offer|oferta|ref|pd|gp|social|sec)/gi, " ")
+              .replace(/ (item|dp|product|p|offer|oferta|ref|pd|gp|social|sec) /gi, " ")
               .replace(/\s+/g, " ")
               .trim();
 
@@ -2112,11 +2112,9 @@
         const blocks = [];
 
         if (tone === "relampago") {
-          blocks.push(`🚨 *ACHADINHO RELÂMPAGO*
-🛍️🎀 *${productLabel}*`);
+          blocks.push(`🚨 *ACHADINHO RELÂMPAGO*\n🛍️🎀 *${productLabel}*`);
         } else if (tone === "comunidade") {
-          blocks.push(`💕 *GARIMPO MULHERES NO AGRO*
-🛍️🎀 *${productLabel}*`);
+          blocks.push(`💕 *GARIMPO MULHERES NO AGRO*\n🛍️🎀 *${productLabel}*`);
         } else {
           blocks.push(`🛍️🎀 *${productLabel}*`);
         }
@@ -2133,8 +2131,7 @@
           priceLines.push(`💳 ${instClean}`);
         }
         if (priceLines.length) {
-          blocks.push(priceLines.join("
-"));
+          blocks.push(priceLines.join("\n"));
         }
 
         if (coupon) {
@@ -2150,17 +2147,13 @@
           footerLines.push(`Assine o PRIME por 30 dias GRÁTIS aqui: ${AMAZON_PRIME_LINK}`);
         }
         if (includeGroup) {
-          footerLines.push(`🌾 Grupo Mulheres no Agro:
-${GROUP_INVITE_URL}`);
+          footerLines.push(`🌾 Grupo Mulheres no Agro:\n${GROUP_INVITE_URL}`);
         }
         footerLines.push(`❓ Dúvida? Chame a ADM!`);
 
-        blocks.push(footerLines.join("
-"));
+        blocks.push(footerLines.join("\n"));
 
-        return blocks.join("
-
-");
+        return blocks.join("\n\n");
       }
 
       function buildStandaloneCouponMessage() {
@@ -2183,8 +2176,7 @@ ${GROUP_INVITE_URL}`);
           detailLines.push(`🏷️ Use o CUPOM: *${code}*`);
         }
         if (detailLines.length) {
-          blocks.push(detailLines.join("
-"));
+          blocks.push(detailLines.join("\n"));
         }
 
         if (link) {
@@ -2200,16 +2192,12 @@ ${GROUP_INVITE_URL}`);
           footerLines.push(`Assine o PRIME por 30 dias GRÁTIS aqui: ${AMAZON_PRIME_LINK}`);
         }
         if (includeGroup) {
-          footerLines.push(`🌾 Grupo Mulheres no Agro:
-${GROUP_INVITE_URL}`);
+          footerLines.push(`🌾 Grupo Mulheres no Agro:\n${GROUP_INVITE_URL}`);
         }
         footerLines.push(`❓ Dúvida? Chame a ADM!`);
-        blocks.push(footerLines.join("
-"));
+        blocks.push(footerLines.join("\n"));
 
-        const msg = blocks.join("
-
-");
+        const msg = blocks.join("\n\n");
         if (els.waOutput) els.waOutput.value = msg;
         if (els.openWaShareBtn) {
           els.openWaShareBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
@@ -2301,7 +2289,7 @@ ${GROUP_INVITE_URL}`);
                     src="${escapeAttr(offer.imageUrl)}"
                     alt="${escapeAttr(offer.title)}"
                     loading="lazy"
-                    onerror="this.parentElement.innerHTML='<div class=\'offer-image-placeholder\'><strong>${escapeAttr(offer.brand || offer.store)}</strong><span>Imagem indisponível</span></div>'"
+                    onerror="this.parentElement.innerHTML='<div class=\\'offer-image-placeholder\\'><strong>${escapeAttr(offer.brand || offer.store)}</strong><span>Imagem indisponível</span></div>'"
                   />
                 </div>
               `
