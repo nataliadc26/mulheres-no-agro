@@ -611,6 +611,30 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .admin-mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .admin-mode-tab {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .admin-mode-tab.active {
+      background: var(--sarape-navy);
+      color: #ffffff;
+      border-color: var(--sarape-navy);
+    }
+
     .admin-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -940,9 +964,18 @@
         </div>
       </div>
 
+      <div class="admin-mode-tabs" role="tablist" aria-label="Tipo de Cadastro">
+        <button type="button" id="tabOfferBtn" class="admin-mode-tab active">
+          🛍️ Cadastrar Oferta de Produto
+        </button>
+        <button type="button" id="tabCouponBtn" class="admin-mode-tab">
+          🏷️ Cadastrar Cupom Avulso (Tipo Mercado Livre / Shopee)
+        </button>
+      </div>
+
       <div class="admin-grid">
-        <!-- COLUNA 1: CADASTRO / EDIÇÃO DE OFERTA -->
-        <div class="sub-card">
+        <!-- COLUNA 1A: CADASTRO / EDIÇÃO DE OFERTA -->
+        <div id="offerFormCard" class="sub-card">
           <h3 id="offerFormTitle">Cadastrar / Editar Oferta</h3>
           <form id="offerForm">
             <input type="hidden" id="offerEditId" />
@@ -1099,6 +1132,86 @@
           </form>
         </div>
 
+        <!-- COLUNA 1B: CADASTRO / EDIÇÃO DE CUPOM AVULSO -->
+        <div id="couponFormCard" class="sub-card" style="display:none;">
+          <h3 id="couponFormTitle">Cadastrar / Editar Cupom Avulso</h3>
+          <form id="standaloneCouponForm">
+            <input type="hidden" id="standaloneCouponEditId" />
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="scStore">Loja / Marketplace *</label>
+                <select id="scStore" class="form-control" required>
+                  <option value="Mercado Livre">Mercado Livre</option>
+                  <option value="Shopee">Shopee</option>
+                  <option value="Amazon">Amazon</option>
+                  <option value="AliExpress">AliExpress</option>
+                  <option value="TikTok">TikTok</option>
+                  <option value="Outras Lojas">Outras Lojas</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="scCode">Código do Cupom *</label>
+                <input
+                  type="text"
+                  id="scCode"
+                  class="form-control"
+                  placeholder="Ex.: MELIK3"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="scBenefit">Desconto e Limite / Regra *</label>
+              <input
+                type="text"
+                id="scBenefit"
+                class="form-control"
+                placeholder="Ex.: 15% OFF, limite de R$ 170"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="scLink">Link de Ativação do Cupom *</label>
+              <input
+                type="url"
+                id="scLink"
+                class="form-control"
+                placeholder="Ex.: https://meli.la/..."
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="scInstruction">Instrução de Uso no Carrinho</label>
+              <textarea
+                id="scInstruction"
+                class="form-control"
+                style="min-height:76px;"
+              >Adicione o produto ao carrinho, clique em "Cupons", cole o cupom e pressione "Inserir". Pronto! Cupom pronto para uso 😊</textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="scExpiresAt">Data e Hora de Validade (opcional)</label>
+              <input
+                type="datetime-local"
+                id="scExpiresAt"
+                class="form-control"
+              />
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+              <button type="submit" class="btn btn-primary">Salvar Cupom na Vitrine</button>
+              <button type="button" id="cancelScEditBtn" class="btn btn-secondary" style="display:none;">
+                Cancelar Edição
+              </button>
+            </div>
+          </form>
+        </div>
+
         <!-- COLUNA 2: GERADOR AUTOMÁTICO DE TEXTO PARA WHATSAPP -->
         <div class="sub-card">
           <h3>Gerador de Mensagem Pronta para WhatsApp</h3>
@@ -1154,6 +1267,11 @@
           </button>
         </div>
         <div id="adminOfferRows"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;">
+          <h3 style="font-size:1rem;color:var(--sarape-navy);">Cupons Avulsos Cadastrados</h3>
+        </div>
+        <div id="adminCouponRows"></div>
       </div>
     </section>
 
@@ -1345,6 +1463,7 @@
   <script>
     (function () {
       const STORAGE_OFFERS_KEY = "mulheres_no_agro_offers_v1";
+      const STORAGE_COUPONS_KEY = "mulheres_no_agro_coupons_v1";
       const STORAGE_PIN_HASH_KEY = "mulheres_no_agro_admin_pin_hash_v1";
       const DEFAULT_PIN = "1234";
       const GROUP_INVITE_URL = "https://chat.whatsapp.com/IQdbmM8o3A4AYNDW4diklN?s=cl&p=i&iam=2";
@@ -1434,11 +1553,13 @@
 
       let state = {
         offers: loadOffers(),
+        standaloneCoupons: loadStandaloneCoupons(),
         selectedStore: "Todas",
         selectedCategory: "Todas",
         searchQuery: "",
         isAdminUnlocked: false,
-        modalMode: "login"
+        modalMode: "login",
+        adminCreatorMode: "offer"
       };
 
       const els = {
@@ -1493,6 +1614,21 @@
         waOutput: document.getElementById("waOutput"),
         copyWaBtn: document.getElementById("copyWaBtn"),
         openWaShareBtn: document.getElementById("openWaShareBtn"),
+        tabOfferBtn: document.getElementById("tabOfferBtn"),
+        tabCouponBtn: document.getElementById("tabCouponBtn"),
+        offerFormCard: document.getElementById("offerFormCard"),
+        couponFormCard: document.getElementById("couponFormCard"),
+        standaloneCouponForm: document.getElementById("standaloneCouponForm"),
+        couponFormTitle: document.getElementById("couponFormTitle"),
+        standaloneCouponEditId: document.getElementById("standaloneCouponEditId"),
+        scStore: document.getElementById("scStore"),
+        scCode: document.getElementById("scCode"),
+        scBenefit: document.getElementById("scBenefit"),
+        scLink: document.getElementById("scLink"),
+        scInstruction: document.getElementById("scInstruction"),
+        scExpiresAt: document.getElementById("scExpiresAt"),
+        cancelScEditBtn: document.getElementById("cancelScEditBtn"),
+        adminCouponRows: document.getElementById("adminCouponRows"),
         exportJsonBtn: document.getElementById("exportJsonBtn"),
         importJsonInput: document.getElementById("importJsonInput"),
         toast: document.getElementById("toast")
@@ -1534,8 +1670,23 @@
         }
       }
 
+      function loadStandaloneCoupons() {
+        try {
+          const raw = localStorage.getItem(STORAGE_COUPONS_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
       function saveOffers() {
         localStorage.setItem(STORAGE_OFFERS_KEY, JSON.stringify(state.offers));
+      }
+
+      function saveStandaloneCoupons() {
+        localStorage.setItem(STORAGE_COUPONS_KEY, JSON.stringify(state.standaloneCoupons));
       }
 
       function isExpired(offer) {
@@ -1857,7 +2008,52 @@
         return /^r\$/i.test(clean) ? clean.replace(/^r\$/i, "R$") : `R$ ${clean}`;
       }
 
+      function buildStandaloneCouponMessage() {
+        const store = ((els.scStore && els.scStore.value) || "Mercado Livre").trim();
+        const code = ((els.scCode && els.scCode.value) || "CUPOM").trim().toUpperCase();
+        const benefit = ((els.scBenefit && els.scBenefit.value) || "").trim();
+        const link = ((els.scLink && els.scLink.value) || "").trim();
+        const instruction = ((els.scInstruction && els.scInstruction.value) || "").trim();
+        const includeGroup = els.waIncludeGroup ? els.waIncludeGroup.value === "yes" : true;
+
+        const blocks = [];
+        blocks.push(`🛍️🎀✨ *NOVO CUPOM NO ${store.toUpperCase()}*`);
+
+        const detailLines = [];
+        if (benefit) {
+          detailLines.push(`👉 ${benefit}`);
+        }
+        if (code) {
+          detailLines.push(`🏷️ Use o CUPOM: *${code}*`);
+        }
+        if (detailLines.length) {
+          blocks.push(detailLines.join("\n"));
+        }
+
+        if (link) {
+          blocks.push(`📌 Ative aqui: ${link}`);
+        }
+
+        if (instruction) {
+          blocks.push(instruction);
+        }
+
+        if (includeGroup) {
+          blocks.push(`🌾 Grupo Mulheres no Agro: ${GROUP_INVITE_URL}`);
+        }
+
+        const msg = blocks.join("\n\n");
+        if (els.waOutput) els.waOutput.value = msg;
+        if (els.openWaShareBtn) {
+          els.openWaShareBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+        }
+      }
+
       function buildWhatsAppMessage() {
+        if (state.adminCreatorMode === "coupon") {
+          buildStandaloneCouponMessage();
+          return;
+        }
         const brand = ((els.offerBrand && els.offerBrand.value) || "").trim();
         const title = ((els.offerTitle && els.offerTitle.value) || "Oferta selecionada").trim();
         const price = formatBrlValue(els.offerPrice && els.offerPrice.value);
@@ -2037,36 +2233,61 @@
 
       function renderCoupons() {
         if (!els.couponsGrid) return;
+        const standaloneCards = state.standaloneCoupons.map((sc) => {
+          const expired = isExpired(sc);
+          const linkBtn = sc.link
+            ? `<a href="${escapeAttr(sc.link)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="margin-top:4px;">Ativar Cupom</a>`
+            : "";
+          return `
+            <div class="coupon-card" style="${expired ? "border-color:var(--expired-border);background:var(--expired-bg);" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="store-pill">${escapeHtml(sc.store)}</span>
+                ${expired ? `<span class="expired-badge">EXPIRADO</span>` : `<span class="cat-pill">CUPOM LOJA</span>`}
+              </div>
+              <strong style="font-size:0.95rem;">${escapeHtml(sc.benefit)}</strong>
+              <div class="coupon-box">
+                <span class="coupon-code">${escapeHtml(sc.code)}</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-coupon="${escapeHtml(sc.code)}">
+                  Copiar
+                </button>
+              </div>
+              <div class="validity-line">${escapeHtml(formatValidity(sc.expiresAt))}</div>
+              ${linkBtn}
+            </div>
+          `;
+        });
+
         const withCoupons = state.offers.filter((o) => o.coupon && o.coupon.trim() !== "");
-        if (!withCoupons.length) {
+        const offerCouponCards = withCoupons.map((item) => {
+          const expired = isExpired(item);
+          return `
+            <div class="coupon-card" style="${expired ? "border-color:var(--expired-border);background:var(--expired-bg);" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span class="store-pill">${escapeHtml(item.store)}</span>
+                ${expired ? `<span class="expired-badge">EXPIRADO</span>` : ""}
+              </div>
+              <strong style="font-size:0.95rem;">${escapeHtml(item.title)}</strong>
+              <div class="coupon-box">
+                <span class="coupon-code">${escapeHtml(item.coupon)}</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-coupon="${escapeHtml(item.coupon)}">
+                  Copiar
+                </button>
+              </div>
+            </div>
+          `;
+        });
+
+        const allCards = standaloneCards.concat(offerCouponCards);
+        if (!allCards.length) {
           els.couponsGrid.innerHTML = `<p style="color:var(--text-muted);">Nenhum cupom cadastrado no momento.</p>`;
           return;
         }
 
-        els.couponsGrid.innerHTML = withCoupons
-          .map((item) => {
-            const expired = isExpired(item);
-            return `
-              <div class="coupon-card" style="${expired ? "border-color:var(--expired-border);background:var(--expired-bg);" : ""}">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                  <span class="store-pill">${escapeHtml(item.store)}</span>
-                  ${expired ? `<span class="expired-badge">EXPIRADO</span>` : ""}
-                </div>
-                <strong style="font-size:0.95rem;">${escapeHtml(item.title)}</strong>
-                <div class="coupon-box">
-                  <span class="coupon-code">${escapeHtml(item.coupon)}</span>
-                  <button type="button" class="btn btn-secondary btn-sm" data-copy-coupon="${escapeHtml(item.coupon)}">
-                    Copiar
-                  </button>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
+        els.couponsGrid.innerHTML = allCards.join("");
       }
 
       function renderExpiredBannerAndAdminList() {
-        const expiredList = state.offers.filter(isExpired);
+        const expiredList = state.offers.filter(isExpired).concat(state.standaloneCoupons.filter(isExpired));
         if (els.expiredAlertBanner && els.expiredAlertText && els.deleteExpiredQuickBtn) {
           if (expiredList.length > 0) {
             els.expiredAlertBanner.classList.add("visible");
@@ -2120,18 +2341,46 @@
             `;
           })
           .join("");
+
+        if (els.adminCouponRows) {
+          if (!state.standaloneCoupons.length) {
+            els.adminCouponRows.innerHTML = `<p style="color:var(--text-muted);font-size:0.9rem;">Nenhum cupom avulso cadastrado.</p>`;
+          } else {
+            els.adminCouponRows.innerHTML = state.standaloneCoupons
+              .map((sc) => {
+                const expired = isExpired(sc);
+                return `
+                  <div class="admin-offer-row ${expired ? "expired" : ""}">
+                    <div>
+                      <strong>${escapeHtml(sc.code)}</strong>
+                      <span style="font-size:0.82rem;color:var(--text-muted);"> • ${escapeHtml(sc.store)} • ${escapeHtml(sc.benefit)}</span>
+                      ${expired ? `<span class="expired-badge" style="margin-left:6px;">VENCIDO</span>` : ""}
+                      <div style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(formatValidity(sc.expiresAt))}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-secondary btn-sm" data-edit-sc="${escapeAttr(sc.id)}">Editar</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-delete-sc="${escapeAttr(sc.id)}">Excluir</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+          }
+        }
       }
 
       function deleteExpiredOffers() {
-        const beforeCount = state.offers.length;
+        const beforeCount = state.offers.length + state.standaloneCoupons.length;
         state.offers = state.offers.filter((o) => !isExpired(o));
-        const removed = beforeCount - state.offers.length;
+        state.standaloneCoupons = state.standaloneCoupons.filter((c) => !isExpired(c));
+        const removed = beforeCount - (state.offers.length + state.standaloneCoupons.length);
         if (removed > 0) {
           saveOffers();
+          saveStandaloneCoupons();
           renderAll();
-          showToast(`${removed} oferta(s) vencida(s) removida(s).`);
+          showToast(`${removed} item(ns) vencido(s) removido(s).`);
         } else {
-          showToast("Nenhuma oferta vencida para excluir.");
+          showToast("Nenhuma oferta ou cupom vencido para excluir.");
         }
       }
 
@@ -2179,6 +2428,15 @@
         if (modal) modal.classList.remove("open");
       }
 
+      function setAdminCreatorMode(mode) {
+        state.adminCreatorMode = mode === "coupon" ? "coupon" : "offer";
+        if (els.tabOfferBtn) els.tabOfferBtn.classList.toggle("active", state.adminCreatorMode === "offer");
+        if (els.tabCouponBtn) els.tabCouponBtn.classList.toggle("active", state.adminCreatorMode === "coupon");
+        if (els.offerFormCard) els.offerFormCard.style.display = state.adminCreatorMode === "offer" ? "block" : "none";
+        if (els.couponFormCard) els.couponFormCard.style.display = state.adminCreatorMode === "coupon" ? "block" : "none";
+        buildWhatsAppMessage();
+      }
+
       function resetOfferForm() {
         if (els.offerEditId) els.offerEditId.value = "";
         if (els.offerFormTitle) els.offerFormTitle.textContent = "Cadastrar / Editar Oferta";
@@ -2186,6 +2444,18 @@
         if (els.fetchStatus) els.fetchStatus.textContent = "";
         updateImagePreview("");
         if (els.cancelEditBtn) els.cancelEditBtn.style.display = "none";
+        buildWhatsAppMessage();
+      }
+
+      function resetStandaloneCouponForm() {
+        if (els.standaloneCouponEditId) els.standaloneCouponEditId.value = "";
+        if (els.couponFormTitle) els.couponFormTitle.textContent = "Cadastrar / Editar Cupom Avulso";
+        if (els.standaloneCouponForm) els.standaloneCouponForm.reset();
+        if (els.scInstruction) {
+          els.scInstruction.value =
+            'Adicione o produto ao carrinho, clique em "Cupons", cole o cupom e pressione "Inserir". Pronto! Cupom pronto para uso 😊';
+        }
+        if (els.cancelScEditBtn) els.cancelScEditBtn.style.display = "none";
         buildWhatsAppMessage();
       }
 
@@ -2355,8 +2625,94 @@
           saveOffers();
           renderAll();
           showToast("Oferta excluída.");
+          return;
+        }
+
+        const editScBtn = e.target.closest("[data-edit-sc]");
+        if (editScBtn) {
+          const id = editScBtn.getAttribute("data-edit-sc");
+          const item = state.standaloneCoupons.find((c) => c.id === id);
+          if (!item) return;
+          setAdminCreatorMode("coupon");
+          if (els.standaloneCouponEditId) els.standaloneCouponEditId.value = item.id;
+          if (els.couponFormTitle) els.couponFormTitle.textContent = "Editando Cupom Avulso";
+          if (els.scStore) els.scStore.value = item.store || "Mercado Livre";
+          if (els.scCode) els.scCode.value = item.code || "";
+          if (els.scBenefit) els.scBenefit.value = item.benefit || "";
+          if (els.scLink) els.scLink.value = item.link || "";
+          if (els.scInstruction) els.scInstruction.value = item.instruction || "";
+          if (els.scExpiresAt) els.scExpiresAt.value = item.expiresAt || "";
+          if (els.cancelScEditBtn) els.cancelScEditBtn.style.display = "inline-flex";
+          buildWhatsAppMessage();
+          els.standaloneCouponForm?.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+
+        const delScBtn = e.target.closest("[data-delete-sc]");
+        if (delScBtn) {
+          const id = delScBtn.getAttribute("data-delete-sc");
+          state.standaloneCoupons = state.standaloneCoupons.filter((c) => c.id !== id);
+          saveStandaloneCoupons();
+          renderAll();
+          showToast("Cupom avulso excluído.");
         }
       });
+
+      if (els.tabOfferBtn) {
+        els.tabOfferBtn.addEventListener("click", () => setAdminCreatorMode("offer"));
+      }
+      if (els.tabCouponBtn) {
+        els.tabCouponBtn.addEventListener("click", () => setAdminCreatorMode("coupon"));
+      }
+
+      [
+        els.scStore,
+        els.scCode,
+        els.scBenefit,
+        els.scLink,
+        els.scInstruction
+      ].forEach((input) => {
+        if (!input) return;
+        input.addEventListener("input", buildWhatsAppMessage);
+        input.addEventListener("change", buildWhatsAppMessage);
+      });
+
+      if (els.standaloneCouponForm) {
+        els.standaloneCouponForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!state.isAdminUnlocked) {
+            openPinModal("login");
+            return;
+          }
+
+          const editId = els.standaloneCouponEditId ? els.standaloneCouponEditId.value : "";
+          const payload = {
+            id: editId || `sc-${Date.now()}`,
+            store: els.scStore ? els.scStore.value : "Mercado Livre",
+            code: (((els.scCode && els.scCode.value) || "").trim()).toUpperCase(),
+            benefit: ((els.scBenefit && els.scBenefit.value) || "").trim(),
+            link: ((els.scLink && els.scLink.value) || "").trim(),
+            instruction: ((els.scInstruction && els.scInstruction.value) || "").trim(),
+            expiresAt: (els.scExpiresAt && els.scExpiresAt.value) || ""
+          };
+
+          if (editId) {
+            state.standaloneCoupons = state.standaloneCoupons.map((c) => (c.id === editId ? payload : c));
+            showToast("Cupom atualizado!");
+          } else {
+            state.standaloneCoupons.unshift(payload);
+            showToast("Cupom adicionado à vitrine!");
+          }
+
+          saveStandaloneCoupons();
+          resetStandaloneCouponForm();
+          renderAll();
+        });
+      }
+
+      if (els.cancelScEditBtn) {
+        els.cancelScEditBtn.addEventListener("click", resetStandaloneCouponForm);
+      }
 
       let linkDebounceTimer = null;
       if (els.offerLink) {
@@ -2514,7 +2870,11 @@
 
       if (els.exportJsonBtn) {
         els.exportJsonBtn.addEventListener("click", () => {
-          const blob = new Blob([JSON.stringify(state.offers, null, 2)], { type: "application/json" });
+          const backupData = {
+            offers: state.offers,
+            standaloneCoupons: state.standaloneCoupons
+          };
+          const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
@@ -2533,11 +2893,18 @@
           reader.onload = () => {
             try {
               const parsed = JSON.parse(String(reader.result || "[]"));
-              if (!Array.isArray(parsed)) throw new Error("Formato inválido");
-              state.offers = parsed;
+              if (Array.isArray(parsed)) {
+                state.offers = parsed;
+              } else if (parsed && Array.isArray(parsed.offers)) {
+                state.offers = parsed.offers;
+                state.standaloneCoupons = Array.isArray(parsed.standaloneCoupons) ? parsed.standaloneCoupons : [];
+              } else {
+                throw new Error("Formato inválido");
+              }
               saveOffers();
+              saveStandaloneCoupons();
               renderAll();
-              showToast("Ofertas importadas com sucesso!");
+              showToast("Dados importados com sucesso!");
             } catch (_) {
               showToast("Arquivo JSON inválido.");
             }
