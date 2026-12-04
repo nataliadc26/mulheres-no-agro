@@ -388,6 +388,53 @@
       border: 2px solid var(--expired-border);
     }
 
+    .offer-image-wrap {
+      width: 100%;
+      height: 185px;
+      background: #ffffff;
+      border: 1px solid #f0e6e3;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-top: 10px;
+      padding: 8px;
+    }
+
+    .offer-image-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .offer-image-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: linear-gradient(135deg, var(--pink-gingham-light), #f7f4f2);
+      color: var(--pink-dark);
+      border-radius: 8px;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .offer-image-placeholder strong {
+      font-size: 0.9rem;
+    }
+
+    .offer-image-placeholder span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
     .offer-top {
       display: flex;
       align-items: center;
@@ -616,6 +663,43 @@
       gap: 10px;
     }
 
+    .link-fetch-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .link-fetch-row .form-control {
+      flex: 1 1 auto;
+    }
+
+    .fetch-status {
+      font-size: 0.78rem;
+      color: var(--sarape-navy);
+      margin-top: 4px;
+      min-height: 18px;
+    }
+
+    .image-preview-box {
+      margin-top: 8px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .image-preview-box img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
     .admin-offer-list {
       margin-top: 18px;
       display: grid;
@@ -814,7 +898,7 @@
         <div class="sticker-showcase">
           <img
             src="GEM_PHOTO_3BC625CC-62D4-4E5B-ADCF-A04331C1E3BC_L0_001_recent_photo_26DEAFCB-4B98-43AE-A7B8-5CAEE4EE6FE3.jpg"
-            alt="Figurinha Promoções da Ariat — Mulheres no Agro"
+            alt="Figurinha Mulheres no Agro"
           />
           <div class="sticker-caption">Identidade visual oficial • Mulheres no Agro</div>
         </div>
@@ -865,13 +949,42 @@
 
             <div class="form-group">
               <label for="offerLink">Link de Afiliado do Produto *</label>
-              <input
-                type="url"
-                id="offerLink"
-                class="form-control"
-                placeholder="Cole aqui o link já gerado no seu painel de afiliado..."
-                required
-              />
+              <div class="link-fetch-row">
+                <input
+                  type="url"
+                  id="offerLink"
+                  class="form-control"
+                  placeholder="Cole aqui o link do anúncio ou link de afiliado..."
+                  required
+                />
+                <button type="button" id="fetchMetadataBtn" class="btn btn-secondary btn-sm">
+                  Puxar Dados
+                </button>
+              </div>
+              <div id="fetchStatus" class="fetch-status"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="offerImageUrl">Foto do Produto (URL automática ou enviada por você)</label>
+              <div class="link-fetch-row">
+                <input
+                  type="text"
+                  id="offerImageUrl"
+                  class="form-control"
+                  placeholder="Preenchido automaticamente pelo link ou cole o endereço da foto..."
+                />
+                <label class="btn btn-secondary btn-sm" style="margin:0;white-space:nowrap;">
+                  Subir Foto
+                  <input id="offerImageFile" type="file" accept="image/*" style="display:none;" />
+                </label>
+              </div>
+              <div id="offerImagePreviewBox" class="image-preview-box" style="display:none;">
+                <img id="offerImagePreview" src="" alt="Prévia do produto" />
+                <div style="font-size:0.78rem;color:var(--text-muted);flex:1;">
+                  Prévia da imagem que aparecerá no cartão da vitrine.
+                </div>
+                <button type="button" id="clearImageBtn" class="btn btn-danger btn-sm">Remover</button>
+              </div>
             </div>
 
             <div class="form-row-2">
@@ -906,7 +1019,7 @@
                   type="text"
                   id="offerBrand"
                   class="form-control"
-                  placeholder="Ex.: Stanley, Tramontina, Natura, Philips..."
+                  placeholder="Ex.: Brene, Stanley, Tramontina..."
                   required
                 />
               </div>
@@ -917,7 +1030,7 @@
                   type="text"
                   id="offerTitle"
                   class="form-control"
-                  placeholder="Ex.: Kit Ferramentas 110 Peças"
+                  placeholder="Preenchido pelo link ou ajuste aqui..."
                   required
                 />
               </div>
@@ -930,7 +1043,7 @@
                   type="text"
                   id="offerPrice"
                   class="form-control"
-                  placeholder="Ex.: R$ 149,90"
+                  placeholder="Ex.: R$ 183,30"
                   required
                 />
               </div>
@@ -941,7 +1054,7 @@
                   type="text"
                   id="offerOldPrice"
                   class="form-control"
-                  placeholder="Ex.: R$ 229,90"
+                  placeholder="Ex.: R$ 195,00"
                 />
               </div>
             </div>
@@ -1247,6 +1360,7 @@
           oldPrice: "R$ 169,00",
           coupon: "CASA10",
           link: "https://www.amazon.com.br/",
+          imageUrl: "",
           expiresAt: ""
         },
         {
@@ -1259,6 +1373,7 @@
           oldPrice: "R$ 245,00",
           coupon: "MELI15",
           link: "https://www.mercadolivre.com.br/",
+          imageUrl: "",
           expiresAt: ""
         },
         {
@@ -1271,6 +1386,7 @@
           oldPrice: "R$ 109,90",
           coupon: "SHOPEEAGRO",
           link: "https://shopee.com.br/",
+          imageUrl: "",
           expiresAt: ""
         },
         {
@@ -1283,6 +1399,7 @@
           oldPrice: "R$ 94,00",
           coupon: "",
           link: "https://www.tiktok.com/",
+          imageUrl: "",
           expiresAt: ""
         },
         {
@@ -1295,6 +1412,7 @@
           oldPrice: "R$ 65,00",
           coupon: "ALI20",
           link: "https://pt.aliexpress.com/",
+          imageUrl: "",
           expiresAt: ""
         }
       ];
@@ -1338,6 +1456,13 @@
         offerFormTitle: document.getElementById("offerFormTitle"),
         offerEditId: document.getElementById("offerEditId"),
         offerLink: document.getElementById("offerLink"),
+        fetchMetadataBtn: document.getElementById("fetchMetadataBtn"),
+        fetchStatus: document.getElementById("fetchStatus"),
+        offerImageUrl: document.getElementById("offerImageUrl"),
+        offerImageFile: document.getElementById("offerImageFile"),
+        offerImagePreviewBox: document.getElementById("offerImagePreviewBox"),
+        offerImagePreview: document.getElementById("offerImagePreview"),
+        clearImageBtn: document.getElementById("clearImageBtn"),
         offerStore: document.getElementById("offerStore"),
         offerCategory: document.getElementById("offerCategory"),
         offerBrand: document.getElementById("offerBrand"),
@@ -1432,20 +1557,234 @@
         return null;
       }
 
+      function extractMlbId(urlStr) {
+        const match = String(urlStr || "").toUpperCase().match(/MLB-?(\d{6,14})/);
+        return match ? `MLB${match[1]}` : null;
+      }
+
       function suggestTitleFromUrl(urlStr) {
         try {
           const url = new URL(urlStr);
-          const cleanPath = decodeURIComponent(url.pathname)
-            .replace(/[-_]+/g, " ")
-            .replace(/\/+/g, " ")
-            .replace(/(mlb\d+|item|dp|product|p|offer|oferta)/gi, " ")
-            .replace(/\s+/g, " ")
-            .trim();
-          if (cleanPath.length >= 6 && cleanPath.length <= 80 && !/^\d+$/.test(cleanPath)) {
-            return cleanPath.replace(/(^|\s)\w/g, (c) => c.toUpperCase());
+          const segments = decodeURIComponent(url.pathname)
+            .split("/")
+            .filter(Boolean);
+
+          let bestSegment = "";
+          for (const seg of segments) {
+            const cleaned = seg
+              .replace(/^mlb-?\d+-?/i, "")
+              .replace(/-_jm$/i, "")
+              .replace(/[-_]+/g, " ")
+              .replace(/\b(item|dp|product|p|offer|oferta|ref|pd|gp)\b/gi, " ")
+              .replace(/\s+/g, " ")
+              .trim();
+            if (cleaned.length > bestSegment.length && !/^[A-Z0-9]{8,14}$/i.test(cleaned)) {
+              bestSegment = cleaned;
+            }
+          }
+
+          if (bestSegment.length >= 6 && bestSegment.length <= 110) {
+            return bestSegment.replace(/(^|\s)\S/g, (c) => c.toUpperCase());
           }
         } catch (_) {}
         return "";
+      }
+
+      function updateImagePreview(url) {
+        const clean = (url || "").trim();
+        if (!els.offerImagePreviewBox || !els.offerImagePreview) return;
+        if (clean) {
+          els.offerImagePreview.src = clean;
+          els.offerImagePreviewBox.style.display = "flex";
+        } else {
+          els.offerImagePreview.src = "";
+          els.offerImagePreviewBox.style.display = "none";
+        }
+      }
+
+      function parseHtmlMetadata(htmlText, baseUrl) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlText, "text/html");
+
+        const pickMeta = (selectors) => {
+          for (const sel of selectors) {
+            const el = doc.querySelector(sel);
+            const val = el && (el.getAttribute("content") || el.textContent);
+            if (val && val.trim()) return val.trim();
+          }
+          return "";
+        };
+
+        let title = pickMeta([
+          'meta[property="og:title"]',
+          'meta[name="twitter:title"]',
+          "h1",
+          "title"
+        ]);
+        title = title
+          .replace(/\s*\|\s*(Mercado Livre|Amazon\.com\.br|Shopee Brasil|AliExpress).*$/i, "")
+          .replace(/\s*-\s*R\$\s*[\d.,]+.*$/i, "")
+          .trim();
+
+        let image = pickMeta([
+          'meta[property="og:image:secure_url"]',
+          'meta[property="og:image"]',
+          'meta[name="twitter:image"]',
+          'img[data-zoom]',
+          ".ui-pdp-image"
+        ]);
+
+        if (!image) {
+          const imgEl = doc.querySelector("img[src^='http']");
+          if (imgEl) image = imgEl.getAttribute("src") || "";
+        }
+
+        if (image && baseUrl) {
+          try {
+            image = new URL(image, baseUrl).href;
+          } catch (_) {}
+        }
+
+        const price = pickMeta([
+          'meta[property="product:price:amount"]',
+          'meta[name="twitter:data1"]'
+        ]);
+
+        return { title, image, price };
+      }
+
+      async function fetchOfferMetadataFromLink(rawUrl, options = {}) {
+        const url = (rawUrl || "").trim();
+        if (!url) return;
+
+        const detectedStore = detectStoreFromUrl(url);
+        if (detectedStore && els.offerStore) {
+          els.offerStore.value = detectedStore;
+        }
+
+        const urlSlugTitle = suggestTitleFromUrl(url);
+        if (urlSlugTitle && els.offerTitle && (!els.offerTitle.value.trim() || options.overwrite)) {
+          els.offerTitle.value = urlSlugTitle;
+        }
+
+        if (els.fetchStatus) {
+          els.fetchStatus.textContent = "Buscando título e foto do anúncio...";
+        }
+
+        let foundTitle = "";
+        let foundImage = "";
+        let foundPrice = "";
+        let resolvedUrl = url;
+
+        const mlbId = extractMlbId(url);
+        if (mlbId) {
+          try {
+            const mlRes = await fetch(`https://api.mercadolibre.com/items/${mlbId}`);
+            if (mlRes.ok) {
+              const mlData = await mlRes.json();
+              if (mlData && mlData.title) foundTitle = mlData.title;
+              if (mlData && Array.isArray(mlData.pictures) && mlData.pictures[0]) {
+                foundImage = mlData.pictures[0].secure_url || mlData.pictures[0].url || "";
+              } else if (mlData && mlData.thumbnail) {
+                foundImage = mlData.thumbnail.replace("-I.jpg", "-O.jpg");
+              }
+              if (mlData && typeof mlData.price === "number") {
+                foundPrice = mlData.price.toLocaleString("pt-BR", {
+                  style: "currency",
+                  currency: "BRL"
+                });
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!foundTitle || !foundImage) {
+          const proxies = [
+            `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+            `https://corsproxy.io/?${encodeURIComponent(url)}`
+          ];
+
+          for (const proxyUrl of proxies) {
+            try {
+              const res = await fetch(proxyUrl);
+              if (!res.ok) continue;
+
+              let htmlBody = "";
+              if (proxyUrl.includes("allorigins.win")) {
+                const json = await res.json();
+                htmlBody = (json && json.contents) || "";
+                if (json && json.status && json.status.url) {
+                  resolvedUrl = json.status.url;
+                }
+              } else {
+                htmlBody = await res.text();
+              }
+
+              if (!htmlBody) continue;
+
+              const storeFromResolved = detectStoreFromUrl(resolvedUrl);
+              if (storeFromResolved && els.offerStore) {
+                els.offerStore.value = storeFromResolved;
+              }
+
+              const resolvedMlb = extractMlbId(resolvedUrl) || extractMlbId(htmlBody);
+              if (resolvedMlb && (!foundTitle || !foundImage)) {
+                try {
+                  const mlRes2 = await fetch(`https://api.mercadolibre.com/items/${resolvedMlb}`);
+                  if (mlRes2.ok) {
+                    const mlData2 = await mlRes2.json();
+                    if (!foundTitle && mlData2.title) foundTitle = mlData2.title;
+                    if (!foundImage && mlData2.pictures && mlData2.pictures[0]) {
+                      foundImage = mlData2.pictures[0].secure_url || mlData2.pictures[0].url || "";
+                    }
+                    if (!foundPrice && typeof mlData2.price === "number") {
+                      foundPrice = mlData2.price.toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL"
+                      });
+                    }
+                  }
+                } catch (_) {}
+              }
+
+              if (!foundTitle || !foundImage) {
+                const parsed = parseHtmlMetadata(htmlBody, resolvedUrl);
+                if (!foundTitle && parsed.title) foundTitle = parsed.title;
+                if (!foundImage && parsed.image) foundImage = parsed.image;
+                if (!foundPrice && parsed.price) foundPrice = parsed.price;
+              }
+
+              if (foundTitle && foundImage) break;
+            } catch (_) {}
+          }
+        }
+
+        if (foundTitle && els.offerTitle && (!els.offerTitle.value.trim() || options.overwrite)) {
+          els.offerTitle.value = foundTitle;
+        }
+
+        if (foundImage && els.offerImageUrl && (!els.offerImageUrl.value.trim() || options.overwrite)) {
+          els.offerImageUrl.value = foundImage;
+          updateImagePreview(foundImage);
+        }
+
+        if (foundPrice && els.offerPrice && !els.offerPrice.value.trim()) {
+          els.offerPrice.value = foundPrice;
+        }
+
+        if (els.fetchStatus) {
+          if (foundTitle && foundImage) {
+            els.fetchStatus.textContent = "Título e foto capturados automaticamente do anúncio!";
+          } else if (foundTitle || els.offerTitle.value.trim()) {
+            els.fetchStatus.textContent =
+              "Título preenchido. Se a loja bloqueou a foto automática, cole o link da imagem ou clique em Subir Foto.";
+          } else {
+            els.fetchStatus.textContent =
+              "Este link curto bloqueou leitura automática. Preencha o título e use Subir Foto ou o link da imagem.";
+          }
+        }
+
+        buildWhatsAppMessage();
       }
 
       function buildWhatsAppMessage() {
@@ -1539,6 +1878,27 @@
         els.offersGrid.innerHTML = filtered
           .map((offer) => {
             const expired = isExpired(offer);
+            const hasImage = offer.imageUrl && offer.imageUrl.trim() !== "";
+            const imageBlockHtml = hasImage
+              ? `
+                <div class="offer-image-wrap">
+                  <img
+                    src="${escapeAttr(offer.imageUrl)}"
+                    alt="${escapeAttr(offer.title)}"
+                    loading="lazy"
+                    onerror="this.parentElement.innerHTML='<div class=\'offer-image-placeholder\'><strong>${escapeAttr(offer.brand || offer.store)}</strong><span>Imagem indisponível</span></div>'"
+                  />
+                </div>
+              `
+              : `
+                <div class="offer-image-wrap">
+                  <div class="offer-image-placeholder">
+                    <strong>${escapeHtml(offer.brand || offer.store)}</strong>
+                    <span>${escapeHtml(offer.category)}</span>
+                  </div>
+                </div>
+              `;
+
             const couponHtml = offer.coupon
               ? `
                 <div class="coupon-box">
@@ -1562,7 +1922,8 @@
                     <span class="cat-pill">${escapeHtml(offer.category)}</span>
                     ${expired ? `<span class="expired-badge">EXPIRADA</span>` : ""}
                   </div>
-                  <div class="offer-brand" style="margin-top:8px;">${escapeHtml(offer.brand || "Marca Parceira")}</div>
+                  ${imageBlockHtml}
+                  <div class="offer-brand" style="margin-top:10px;">${escapeHtml(offer.brand || "Marca Parceira")}</div>
                   <h3 class="offer-title">${escapeHtml(offer.title)}</h3>
                 </div>
 
@@ -1654,13 +2015,19 @@
         els.adminOfferRows.innerHTML = state.offers
           .map((o) => {
             const expired = isExpired(o);
+            const thumbHtml = o.imageUrl
+              ? `<img src="${escapeAttr(o.imageUrl)}" alt="" style="width:44px;height:44px;object-fit:contain;border-radius:8px;border:1px solid var(--border);background:#fff;" />`
+              : "";
             return `
               <div class="admin-offer-row ${expired ? "expired" : ""}">
-                <div>
-                  <strong>${escapeHtml(o.title)}</strong>
-                  <span style="font-size:0.82rem;color:var(--text-muted);"> • ${escapeHtml(o.store)} • ${escapeHtml(o.price)}</span>
-                  ${expired ? `<span class="expired-badge" style="margin-left:6px;">VENCIDA</span>` : ""}
-                  <div style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(formatValidity(o.expiresAt))}</div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  ${thumbHtml}
+                  <div>
+                    <strong>${escapeHtml(o.title)}</strong>
+                    <span style="font-size:0.82rem;color:var(--text-muted);"> • ${escapeHtml(o.store)} • ${escapeHtml(o.price)}</span>
+                    ${expired ? `<span class="expired-badge" style="margin-left:6px;">VENCIDA</span>` : ""}
+                    <div style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml(formatValidity(o.expiresAt))}</div>
+                  </div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-secondary btn-sm" data-edit-offer="${escapeAttr(o.id)}">Editar</button>
@@ -1733,6 +2100,8 @@
         if (els.offerEditId) els.offerEditId.value = "";
         if (els.offerFormTitle) els.offerFormTitle.textContent = "Cadastrar / Editar Oferta";
         if (els.offerForm) els.offerForm.reset();
+        if (els.fetchStatus) els.fetchStatus.textContent = "";
+        updateImagePreview("");
         if (els.cancelEditBtn) els.cancelEditBtn.style.display = "none";
         buildWhatsAppMessage();
       }
@@ -1879,6 +2248,8 @@
           if (els.offerEditId) els.offerEditId.value = item.id;
           if (els.offerFormTitle) els.offerFormTitle.textContent = "Editando Oferta";
           if (els.offerLink) els.offerLink.value = item.link || "";
+          if (els.offerImageUrl) els.offerImageUrl.value = item.imageUrl || "";
+          updateImagePreview(item.imageUrl || "");
           if (els.offerStore) els.offerStore.value = item.store || "Amazon";
           if (els.offerCategory) els.offerCategory.value = item.category || "Casa & Utilidades";
           if (els.offerBrand) els.offerBrand.value = item.brand || "";
@@ -1903,6 +2274,7 @@
         }
       });
 
+      let linkDebounceTimer = null;
       if (els.offerLink) {
         els.offerLink.addEventListener("input", () => {
           const url = els.offerLink.value.trim();
@@ -1910,13 +2282,83 @@
           if (detected && els.offerStore) {
             els.offerStore.value = detected;
           }
-          if (els.offerTitle && !els.offerTitle.value.trim()) {
-            const suggested = suggestTitleFromUrl(url);
-            if (suggested) {
-              els.offerTitle.value = suggested;
-            }
-          }
           buildWhatsAppMessage();
+          clearTimeout(linkDebounceTimer);
+          if (url.startsWith("http")) {
+            linkDebounceTimer = setTimeout(() => {
+              fetchOfferMetadataFromLink(url, { overwrite: false });
+            }, 500);
+          }
+        });
+
+        els.offerLink.addEventListener("paste", () => {
+          setTimeout(() => {
+            const url = els.offerLink.value.trim();
+            if (url.startsWith("http")) {
+              fetchOfferMetadataFromLink(url, { overwrite: true });
+            }
+          }, 60);
+        });
+      }
+
+      if (els.fetchMetadataBtn) {
+        els.fetchMetadataBtn.addEventListener("click", () => {
+          const url = (els.offerLink && els.offerLink.value.trim()) || "";
+          if (!url) {
+            showToast("Cole o link do anúncio primeiro.");
+            return;
+          }
+          fetchOfferMetadataFromLink(url, { overwrite: true });
+        });
+      }
+
+      if (els.offerImageUrl) {
+        els.offerImageUrl.addEventListener("input", () => {
+          updateImagePreview(els.offerImageUrl.value);
+        });
+      }
+
+      if (els.offerImageFile) {
+        els.offerImageFile.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxSide = 640;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w > h) {
+                  h = Math.round((h * maxSide) / w);
+                  w = maxSide;
+                } else {
+                  w = Math.round((w * maxSide) / h);
+                  h = maxSide;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+              if (els.offerImageUrl) els.offerImageUrl.value = dataUrl;
+              updateImagePreview(dataUrl);
+              showToast("Foto carregada no cartão!");
+            };
+            img.src = String(reader.result || "");
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (els.clearImageBtn) {
+        els.clearImageBtn.addEventListener("click", () => {
+          if (els.offerImageUrl) els.offerImageUrl.value = "";
+          if (els.offerImageFile) els.offerImageFile.value = "";
+          updateImagePreview("");
         });
       }
 
@@ -1955,6 +2397,7 @@
             oldPrice: ((els.offerOldPrice && els.offerOldPrice.value) || "").trim(),
             coupon: (((els.offerCoupon && els.offerCoupon.value) || "").trim()).toUpperCase(),
             link: ((els.offerLink && els.offerLink.value) || "").trim(),
+            imageUrl: ((els.offerImageUrl && els.offerImageUrl.value) || "").trim(),
             expiresAt: (els.offerExpiresAt && els.offerExpiresAt.value) || ""
           };
 
