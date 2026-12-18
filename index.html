@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Promoções Mulheres no Agro — Ofertas, Cupons e Achadinhos</title>
+    <title>Promoções Mulheres no Agro — Ofertas, Cupons e Achadinhos</title>
+    <meta name="description" content="Ofertas e cupons selecionados diariamente para Mulheres no Agro: Amazon, Mercado Livre, Shopee, AliExpress, TikTok e lojas parceiras, com grupo exclusivo no WhatsApp." />
+    <meta property="og:title" content="Promoções Mulheres no Agro — Ofertas, Cupons e Achadinhos" />
+    <meta property="og:description" content="Achadinhos e cupons garimpados para você: moda country, casa, ferramentas, beleza e muito mais. Entre no grupo do WhatsApp!" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>" />
   <style>
     :root {
       --pink-gingham-light: #fff4f8;
@@ -283,6 +289,28 @@
       font-size: 0.82rem;
       color: var(--text-muted);
       font-weight: 600;
+    }
+
+    .hero-sticker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 220px;
+      background: linear-gradient(135deg, var(--pink-gingham-light), #fdeef4);
+      border: 1px dashed #f0c2d5;
+      border-radius: 12px;
+      font-size: 3rem;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .hero-sticker span {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--pink-dark);
+      letter-spacing: 0.02em;
     }
 
     .alert-banner {
@@ -985,10 +1013,16 @@
         </div>
 
         <div class="sticker-showcase">
+        <!-- Para usar sua figurinha: coloque o arquivo de imagem na mesma pasta do index.html
+             e troque o bloco abaixo por:  <img src="nome-da-sua-imagem.jpg" alt="Figurinha Mulheres no Agro" /> -->
+        <div class="sticker-showcase">
           <img
             src="GEM_PHOTO_3BC625CC-62D4-4E5B-ADCF-A04331C1E3BC_L0_001_recent_photo_26DEAFCB-4B98-43AE-A7B8-5CAEE4EE6FE3.jpg"
             alt="Figurinha Mulheres no Agro"
+            onerror="this.outerHTML='<div class=&quot;hero-sticker&quot;><div>🌾🐄💐</div><span>Mulheres no Agro</span></div>';"
           />
+          <div class="sticker-caption">Identidade visual oficial • Mulheres no Agro</div>
+        </div>
           <div class="sticker-caption">Identidade visual oficial • Mulheres no Agro</div>
         </div>
       </div>
@@ -1543,12 +1577,35 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
+    // Resgate de imagens de ofertas: tenta proxy de imagem e, se falhar, mostra o cartao reservado
+    window.offerImageFallback = function (img) {
+      var tried = img.getAttribute("data-fallback-tried");
+      var src = img.getAttribute("src") || "";
+      if (tried === "0" && /^https?:\/\//i.test(src) && src.indexOf("images.weserv.nl") === -1) {
+        img.setAttribute("data-fallback-tried", "1");
+        img.src = "https://images.weserv.nl/?url=" + encodeURIComponent(src.replace(/^https?:\/\//i, ""));
+      } else {
+        var wrap = img.parentElement;
+        if (wrap) {
+          wrap.innerHTML =
+            '<div class="offer-image-placeholder"><strong>' +
+            (img.getAttribute("data-brand") || "") +
+            "</strong><span>" +
+            (img.getAttribute("data-category") || "Imagem indisponivel") +
+            "</span></div>";
+        }
+      }
+    };
+
     (function () {
       const STORAGE_OFFERS_KEY = "mulheres_no_agro_offers_v1";
       const STORAGE_COUPONS_KEY = "mulheres_no_agro_coupons_v1";
       const STORAGE_PIN_HASH_KEY = "mulheres_no_agro_admin_pin_hash_v1";
       const DEFAULT_PIN = "1234";
       const GROUP_INVITE_URL = "https://chat.whatsapp.com/IQdbmM8o3A4AYNDW4diklN?s=cl&p=i&iam=2";
+      // ⚠️ ATENÇÃO: confirme se este é o seu link de afiliado real do Amazon Prime.
+      // O endereço "https://link.amazon/B0iOvQ4s7" parece incompleto (geralmente os links
+      // da Amazon são "https://www.amazon.com.br/..." ou "https://amzn.to/...").
       const AMAZON_PRIME_LINK = "https://link.amazon/B0iOvQ4s7";
 
       const STORES = ["Todas", "Amazon", "Mercado Livre", "Shopee", "AliExpress", "TikTok", "Outras Lojas"];
@@ -1728,11 +1785,27 @@
       }
 
       async function sha256Hex(text) {
-        const enc = new TextEncoder().encode(text);
-        const buf = await crypto.subtle.digest("SHA-256", enc);
-        return Array.from(new Uint8Array(buf))
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
+        try {
+          if (window.crypto && window.crypto.subtle && window.isSecureContext) {
+            const enc = new TextEncoder().encode(text);
+            const buf = await window.crypto.subtle.digest("SHA-256", enc);
+            return Array.from(new Uint8Array(buf))
+              .map((b) => b.toString(16).padStart(2, "0"))
+              .join("");
+          }
+        } catch (_) {}
+        // Reserva de compatibilidade para contextos sem HTTPS (evita travamento do painel admin)
+        let h1 = 0xdeadbeef;
+        let h2 = 0x41c6ce57;
+        const s = String(text);
+        for (let i = 0; i < s.length; i++) {
+          const ch = s.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
       }
 
       async function ensureDefaultPinHash() {
@@ -1765,11 +1838,19 @@
       }
 
       function saveOffers() {
-        localStorage.setItem(STORAGE_OFFERS_KEY, JSON.stringify(state.offers));
+        try {
+          localStorage.setItem(STORAGE_OFFERS_KEY, JSON.stringify(state.offers));
+        } catch (_) {
+          showToast("⚠️ Armazenamento do navegador cheio! Prefira colar o link da imagem em vez de subir fotos.");
+        }
       }
 
       function saveStandaloneCoupons() {
-        localStorage.setItem(STORAGE_COUPONS_KEY, JSON.stringify(state.standaloneCoupons));
+        try {
+          localStorage.setItem(STORAGE_COUPONS_KEY, JSON.stringify(state.standaloneCoupons));
+        } catch (_) {
+          showToast("⚠️ Armazenamento do navegador cheio!");
+        }
       }
 
       function isExpired(offer) {
@@ -2250,6 +2331,7 @@
       function getFilteredOffers() {
         const q = state.searchQuery.trim().toLowerCase();
         return state.offers.filter((o) => {
+          if (!state.isAdminUnlocked && isExpired(o)) return false;
           const matchesStore = state.selectedStore === "Todas" || o.store === state.selectedStore;
           const matchesCat = state.selectedCategory === "Todas" || o.category === state.selectedCategory;
           const haystack = `${o.store} ${o.category} ${o.brand} ${o.title} ${o.coupon || ""}`.toLowerCase();
@@ -2291,7 +2373,9 @@
                     loading="lazy"
                     referrerpolicy="no-referrer"
                     data-fallback-tried="0"
-                    onerror="if(this.dataset.fallbackTried==='0'&&/^https?:\/\//i.test(this.src)){this.dataset.fallbackTried='1';this.src='https://images.weserv.nl/?url='+encodeURIComponent(this.src.replace(/^https?:\/\//i,''));}else{this.parentElement.innerHTML='<div class=\\'offer-image-placeholder\\'><strong>${escapeAttr(offer.brand || offer.store)}</strong><span>Imagem indisponível</span></div>';}"
+                    data-brand="${escapeAttr(offer.brand || offer.store)}"
+                    data-category="${escapeAttr(offer.category || "")}"
+                    onerror="if(window.offerImageFallback){window.offerImageFallback(this);}"
                   />
                 </div>
               `
@@ -2454,7 +2538,7 @@
       function renderExpiredBannerAndAdminList() {
         const expiredList = state.offers.filter(isExpired).concat(state.standaloneCoupons.filter(isExpired));
         if (els.expiredAlertBanner && els.expiredAlertText && els.deleteExpiredQuickBtn) {
-          if (expiredList.length > 0) {
+          if (expiredList.length > 0 && state.isAdminUnlocked) {
             els.expiredAlertBanner.classList.add("visible");
             els.expiredAlertText.textContent =
               expiredList.length === 1
@@ -2630,7 +2714,8 @@
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
       }
 
       function escapeAttr(str) {
