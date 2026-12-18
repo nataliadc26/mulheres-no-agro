@@ -3035,9 +3035,16 @@
 
       if (els.cancelEditBtn) els.cancelEditBtn.addEventListener("click", resetOfferForm);
 
+      if (els.waOutput) {
+        els.waOutput.addEventListener("input", () => {
+          if (els.openWaShareBtn) {
+            els.openWaShareBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(els.waOutput.value || "")}`;
+          }
+        });
+      }
+
       if (els.copyWaBtn) {
         els.copyWaBtn.addEventListener("click", () => {
-          buildWhatsAppMessage();
           const text = els.waOutput ? els.waOutput.value : "";
           navigator.clipboard?.writeText(text).catch(() => {});
           showToast("Mensagem copiada para o WhatsApp!");
