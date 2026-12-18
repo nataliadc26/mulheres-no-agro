@@ -1305,7 +1305,7 @@
 
           <div class="form-group">
             <label for="waOutput">Texto Pronto para Copiar e Colar no WhatsApp</label>
-            <textarea id="waOutput" class="form-control" readonly></textarea>
+            <textarea id="waOutput" class="form-control"></textarea>
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1969,7 +1969,7 @@
               const data = microJson && microJson.data;
               if (data) {
                 if (data.url) resolvedUrl = data.url;
-                const badTitles = /^(mercado livre|mercadolivre|amazon|shopee|aliexpress|tiktok|access denied|attention required|just a moment|robot check)/i;
+                const badTitles = /^(mercado livre|mercadolivre|amazon|shopee|aliexpress|tiktok|access denied|attention required|just a moment|robot check|javascript is disabled|automated access)/i;
                 if (!foundTitle && data.title && !badTitles.test(data.title.trim())) {
                   foundTitle = data.title
                     .replace(/\s*\|\s*(Mercado Livre|Amazon\.com\.br|Shopee Brasil|AliExpress).*$/i, "")
@@ -2044,7 +2044,7 @@
 
               if (!foundTitle || !foundImage) {
                 const parsed = parseHtmlMetadata(htmlBody, resolvedUrl);
-                const badTitles = /^(mercado livre|mercadolivre|amazon|shopee|aliexpress|tiktok|access denied|attention required|just a moment|robot check)/i;
+                const badTitles = /^(mercado livre|mercadolivre|amazon|shopee|aliexpress|tiktok|access denied|attention required|just a moment|robot check|javascript is disabled|automated access)/i;
                 if (!foundTitle && parsed.title && !badTitles.test(parsed.title)) foundTitle = parsed.title;
                 if (!foundImage && parsed.image && !/logo|favicon|sprite/i.test(parsed.image)) foundImage = parsed.image;
                 if (!foundPrice && parsed.price) foundPrice = parsed.price;
