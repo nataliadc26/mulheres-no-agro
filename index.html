@@ -2289,7 +2289,9 @@
                     src="${escapeAttr(offer.imageUrl)}"
                     alt="${escapeAttr(offer.title)}"
                     loading="lazy"
-                    onerror="this.parentElement.innerHTML='<div class=\\'offer-image-placeholder\\'><strong>${escapeAttr(offer.brand || offer.store)}</strong><span>Imagem indisponível</span></div>'"
+                    referrerpolicy="no-referrer"
+                    data-fallback-tried="0"
+                    onerror="if(this.dataset.fallbackTried==='0'&&/^https?:\/\//i.test(this.src)){this.dataset.fallbackTried='1';this.src='https://images.weserv.nl/?url='+encodeURIComponent(this.src.replace(/^https?:\/\//i,''));}else{this.parentElement.innerHTML='<div class=\\'offer-image-placeholder\\'><strong>${escapeAttr(offer.brand || offer.store)}</strong><span>Imagem indisponível</span></div>';}"
                   />
                 </div>
               `
